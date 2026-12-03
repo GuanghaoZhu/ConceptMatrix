@@ -1,0 +1,1687 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ConceptMatrix · Demo</title>
+<style>
+*{box-sizing:border-box}
+:root{
+  --bg:#f5f6f8;--panel:#fff;--line:#e5e8ee;--text:#1f2430;--muted:#6b7280;
+  --accent:#2563eb;--accent-soft:#eff6ff;--danger:#dc2626;--ok:#15803d;
+  --shadow:0 1px 2px rgba(16,24,40,.05),0 4px 12px rgba(16,24,40,.04)
+}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:13px;color:var(--text);background:var(--bg)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.app{height:100vh;display:flex;flex-direction:column}
+.topbar{height:58px;flex:0 0 58px;background:var(--panel);border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 18px;gap:20px;z-index:10}
+.brand{display:flex;align-items:center;gap:10px;min-width:250px}
+.logo{width:30px;height:30px;border-radius:8px;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:700;font-size:15px}
+.brand strong{display:block;font-size:14px}
+.brand small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+.tabs{display:flex;gap:4px;height:100%;align-items:center}
+.tab{border:0;background:transparent;padding:8px 14px;border-radius:6px;color:var(--muted)}
+.tab:hover{background:#f3f4f6}
+.tab.active{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.ws-picker{display:flex;align-items:center;gap:8px;padding:0 12px;border-left:1px solid var(--line);border-right:1px solid var(--line);height:32px}
+.ws-picker>span{color:var(--muted);font-size:12px;white-space:nowrap}
+.ws-picker select{min-width:150px;max-width:210px;padding:5px 8px;font-size:12px}
+.top-actions{margin-left:auto;display:flex;align-items:center;gap:8px}
+.save-state{color:var(--muted);font-size:12px;margin-right:4px;white-space:nowrap}
+.save-state::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ok);margin-right:6px;vertical-align:1px}
+.btn{border:1px solid var(--accent);background:var(--accent);color:#fff;padding:6px 12px;border-radius:6px;font-size:12px;line-height:1.4;white-space:nowrap}
+.btn:hover{filter:brightness(.96)}
+.btn.ghost{background:#fff;color:var(--text);border-color:var(--line)}
+.btn.ghost:hover{border-color:#cbd5e1;background:#f9fafb}
+.btn.danger{color:var(--danger);border-color:#fecaca}
+.btn.small{padding:5px 10px;font-size:12px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+main{flex:1;min-height:0;overflow:hidden}
+.view{height:100%;overflow:auto;padding:16px}
+.view.wb-view{overflow:hidden}
+.wb{height:100%;display:flex;flex-direction:column;gap:12px;min-height:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow)}
+.toolbar{padding:11px 14px;display:flex;flex-direction:column;gap:9px;flex:0 0 auto}
+.trow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.trow>label{font-size:12px;color:var(--muted);min-width:34px}
+select,input[type=text],textarea{border:1px solid var(--line);border-radius:6px;padding:6px 9px;background:#fff;outline:none}
+select:focus,input:focus,textarea:focus{border-color:#93c5fd;box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+select{min-width:190px}
+.ptabs{display:flex;gap:2px;overflow-x:auto;overflow-y:hidden;border-bottom:1px solid var(--line);min-width:0;flex:1;padding-bottom:1px;scrollbar-width:thin}
+.ptab{flex:0 0 auto;border:0;background:transparent;padding:8px 14px;font-size:13px;color:var(--muted);white-space:nowrap;border-bottom:2px solid transparent;margin-bottom:-1px}
+.ptab:hover{color:var(--text)}
+.ptab.active{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
+.subtabs{display:flex;gap:6px;flex-wrap:wrap}
+.subtab{border:1px solid var(--line);background:#fafbfc;border-radius:999px;padding:5px 12px;font-size:12px;color:var(--muted)}
+.subtab:hover{border-color:#cbd5e1}
+.subtab.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.spacer{flex:1}
+.settings{display:flex;gap:16px;height:100%;min-height:0}
+.settings-nav{width:176px;flex:0 0 176px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px;align-self:flex-start;box-shadow:var(--shadow)}
+.snav-item{display:block;width:100%;text-align:left;border:0;background:transparent;padding:9px 11px;border-radius:6px;font-size:12px;color:var(--muted)}
+.snav-item:hover{background:#f8fafc;color:var(--text)}
+.snav-item.active{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.settings-content{flex:1;min-width:0;overflow:auto;padding-right:2px}
+.settings-content .card{margin-bottom:14px;max-width:1100px}
+.tag{display:inline-block;background:var(--accent-soft);color:#1d4ed8;border-radius:4px;padding:2px 7px;font-size:11px;margin-right:4px}
+.tag.gray{background:#f3f4f6;color:#6b7280}
+.matrix-card{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.matrix-meta{padding:9px 14px;border-bottom:1px solid var(--line);display:flex;gap:14px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:12px;flex:0 0 auto}
+.matrix-meta b{color:var(--text)}
+.matrix-meta .hint{margin-left:auto;color:#9ca3af}
+.matrix-wrap{flex:1;min-height:0;overflow:auto;position:relative}
+table.matrix{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%;table-layout:fixed}
+.matrix th,.matrix td{border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.matrix thead th{position:sticky;top:0;z-index:3;background:#f8fafc;height:42px;padding:0 10px;text-align:left;font-weight:600;font-size:12px;vertical-align:middle;white-space:nowrap}
+.matrix thead th.corner{left:0;z-index:5;width:230px;min-width:230px;background:#eef2f7}
+.matrix th.dim{width:190px;min-width:190px;max-width:190px}
+.matrix th.dim .dim-name{display:block;overflow:hidden;text-overflow:ellipsis}
+.matrix th.dim .dim-idx{color:#9ca3af;font-weight:400;font-size:10px;margin-right:5px}
+.matrix tbody th.row-head{position:sticky;left:0;z-index:2;background:#fff;width:230px;min-width:230px;max-width:230px;text-align:left;font-weight:500;padding:6px 8px 6px 10px;vertical-align:middle}
+.matrix tbody tr:hover th.row-head{background:#f8fafc}
+.matrix .row-index{color:#9ca3af;font-size:11px;margin-right:6px;display:inline-block;width:40px;min-width:40px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.matrix .row-name{line-height:1.5;word-break:break-all}
+.icon-btn{border:0;background:transparent;color:#9ca3af;padding:1px 4px;border-radius:4px;font-size:13px;line-height:1.2}
+.icon-btn:hover{background:#e5e7eb;color:var(--text)}
+.icon-btn.del:hover{background:#fee2e2;color:var(--danger)}
+.matrix td.cell{width:190px;min-width:190px;max-width:190px;padding:0;vertical-align:top;background:#fff;cursor:text;outline:none}
+.matrix td.cell.active{box-shadow:inset 0 0 0 2px var(--accent)}
+.matrix td.cell:hover:not(.editing){background:#fafcff}
+.cell-content{min-height:42px;padding:8px 9px;white-space:pre-wrap;word-break:break-word;line-height:1.55;font-size:12px}
+.cell-content:empty::after{content:"+";color:#d1d5db;font-size:14px}
+.cell-editor{display:block;width:100%;min-height:42px;border:0;border-radius:0;padding:8px 9px;resize:none;outline:none;line-height:1.55;font-size:12px;background:#fff;overflow:auto}
+.matrix td.cell,.matrix th.dim{scroll-margin-top:42px;scroll-margin-left:230px}
+.tree-indent{display:inline-block;vertical-align:middle;height:1px}
+.tguides{position:absolute;left:56px;top:0;bottom:0;width:0;pointer-events:none}
+.tguides i{position:absolute;top:0;bottom:0;width:0;border-left:1px dashed #cbd5e1}
+.tguides i.half{bottom:50%}
+.tguides i.lower{top:50%;bottom:0}
+.tguides b{position:absolute;top:50%;height:0;border-top:1px dashed #cbd5e1}
+.tree-toggle,.tree-leaf{display:inline-flex;align-items:center;justify-content:center;width:20px;min-width:20px;height:20px;margin-right:2px;border:0;background:transparent;color:#64748b;font-size:15px;line-height:1;vertical-align:middle;padding:0;border-radius:4px}
+.tree-toggle:hover{background:#e2e8f0;color:var(--text)}
+.tree-leaf{color:transparent}
+.empty{display:grid;place-items:center;height:100%;color:var(--muted);text-align:center;gap:10px;padding:20px}
+.empty .big{font-size:15px;color:var(--text)}
+.cfg-grid{display:grid;grid-template-columns:minmax(320px,1fr) minmax(380px,1.15fr);gap:16px;align-items:start;max-width:1280px}
+.cfg-card{padding:16px}
+.cfg-card h2{font-size:14px;margin:0 0 4px}
+.cfg-card .desc{color:var(--muted);font-size:12px;margin:0 0 12px}
+.cfg-head{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.cfg-head h2{margin:0}
+.list{display:flex;flex-direction:column;gap:6px;max-height:52vh;overflow:auto;padding-right:2px}
+.list-item{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff}
+.li-main{flex:1;min-width:0}
+.li-main strong{font-size:12px}
+.li-main p{margin:3px 0 0;color:var(--muted);font-size:11px;line-height:1.4}
+.li-actions{display:flex;gap:4px;flex:0 0 auto;flex-wrap:wrap;justify-content:flex-end}
+.tpl-card{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:8px;background:#fff}
+.tpl-head{display:flex;align-items:center;gap:8px}
+.tpl-head strong{font-size:12px}
+.tpl-head span{color:var(--muted);font-size:11px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.chip{background:#f1f5f9;color:#475569;border-radius:4px;padding:2px 6px;font-size:11px}
+.assoc-card{margin-top:16px;max-width:1280px;padding:16px}
+.simple-table{width:100%;border-collapse:collapse;font-size:12px}
+.simple-table th,.simple-table td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left}
+.simple-table th{color:var(--muted);font-weight:500;background:#f8fafc}
+.overlay{position:fixed;inset:0;background:rgba(15,23,42,.42);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px}
+.modal{background:#fff;border-radius:12px;box-shadow:0 20px 50px rgba(15,23,42,.2);max-height:90vh;display:flex;flex-direction:column;overflow:hidden}
+.modal-head{padding:14px 18px;border-bottom:1px solid var(--line);font-size:14px;font-weight:600;display:flex;justify-content:space-between;align-items:center}
+.modal-body{padding:16px 18px;overflow:auto}
+.modal-foot{padding:12px 18px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px}
+.field{margin-bottom:13px}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
+.field input,.field textarea,.field select{width:100%}
+.field textarea{min-height:78px;resize:vertical;line-height:1.6}
+.check-list{border:1px solid var(--line);border-radius:8px;max-height:210px;overflow:auto;padding:6px 10px}
+.check-row{display:flex;align-items:center;gap:8px;padding:5px 2px;font-size:12px;cursor:pointer}
+.check-row input{width:auto}
+.check-row small{color:var(--muted);margin-left:auto;max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.form-error{color:var(--danger);font-size:12px;min-height:16px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:#111827;color:#fff;padding:9px 16px;border-radius:8px;font-size:12px;opacity:0;pointer-events:none;transition:.2s;z-index:80}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.err{background:#b91c1c}
+@media(max-width:900px){.cfg-grid{grid-template-columns:1fr}.brand small{display:none}.topbar{gap:8px;padding:0 10px}.brand{min-width:auto}.top-actions .btn{display:none}.matrix-meta .hint{display:none}}
+
+.matrix thead tr:first-child th{height:34px}
+.matrix thead tr:first-child th.corner{top:0;z-index:6;height:76px}
+.matrix thead tr:nth-child(2) th{top:34px}
+.matrix thead th.l1group{text-align:center;background:#e9eef5;border-left:1px solid var(--line);font-size:12px}
+.matrix th.dim .dim-idx{display:block;margin:0 0 1px;color:#64748b;font-weight:500;font-size:10px}
+.dim-group{margin-bottom:10px}
+.dim-children{margin-left:24px;border-left:1px dashed #cbd5e1;padding-left:8px}
+.help-intro{font-size:12px;color:var(--muted);line-height:1.7;margin:0 0 8px}
+.help-sec{margin-top:10px}
+.help-sec h4{font-size:12px;margin:0 0 4px;color:var(--text)}
+.help-sec ul,.help-sec ol{margin:0;padding-left:18px;font-size:12px;line-height:1.8;color:#374151}
+.help-graph{width:100%;height:auto;display:block;margin:2px 0 6px}
+.help-graph .hg-box{fill:#f8fafc;stroke:#cbd5e1;stroke-width:1}
+.help-graph .hg-key{fill:#1e293b;font-size:12px;font-weight:600}
+.help-graph .hg-sub{fill:#64748b;font-size:10px}
+.help-graph .hg-title{fill:#475569;font-size:11px;font-weight:600}
+.help-graph .hg-line{stroke:#94a3b8;stroke-width:1.4;fill:none;marker-end:url(#helpArrow)}
+.help-graph .hg-link{stroke:#2563eb;stroke-width:1.4;stroke-dasharray:4 3;fill:none;marker-end:url(#helpArrowBlue)}
+.help-graph .hg-link-label{fill:#2563eb;font-size:10px}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">C</div>
+      <div><strong>ConceptMatrix</strong><small id="tagline">一级领域 → 二级领域 → 工作项 → 二级维度</small></div>
+    </div>
+    <div class="ws-picker">
+      <span id="workspaceLabel">工作区</span>
+      <select id="workspaceSelect" aria-label="切换工作区"></select>
+    </div>
+    <nav class="tabs">
+      <button class="tab active" data-view="workbench">工作台</button>
+      <button class="tab" data-view="settings">设置</button>
+    </nav>
+    <div class="top-actions">
+      <span class="save-state" id="saveState">已保存</span>
+      <button class="btn ghost small" id="btnExport">导出 JSON</button>
+      <button class="btn ghost small" id="btnImport">导入 JSON</button>
+      <button class="btn ghost small" id="btnHelp" title="概念系统与使用说明">? 帮助</button>
+      <input type="file" id="fileInput" accept="application/json,.json" hidden>
+    </div>
+  </header>
+  <main id="main"></main>
+  <div id="modalRoot"></div>
+  <div id="toast" class="toast"></div>
+</div><script>
+'use strict';
+
+const KEY = 'reqMatrix.state.v2';
+const main = document.getElementById('main');
+const modalRoot = document.getElementById('modalRoot');
+const fileInput = document.getElementById('fileInput');
+
+const uid = p => p + '_' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
+const pad2 = n => String(n).padStart(2, '0');
+function esc(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function showToast(msg, isErr){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (isErr ? ' err' : '');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => { t.className = 'toast'; }, 2600);
+}
+
+/* 概念显示名：内部标识固定，显示名按工作区配置 */
+const DEFAULT_LABELS = {
+  workspace:'工作区', domainL1:'一级领域', domainL2:'二级领域', workItem:'工作项',
+  dimensionGroup:'维度组', dimension:'全局维度', dimensionL1:'一级维度', dimensionL2:'二级维度', content:'需求内容'
+};
+const LABEL_FIELDS = [
+  ['workspace','工作区'],['domainL1','一级领域'],['domainL2','二级领域'],['workItem','工作项'],
+  ['dimensionGroup','维度组'],['dimension','全局维度'],['dimensionL1','一级维度'],['dimensionL2','二级维度'],['content','需求内容']
+];
+
+/* ---------- 示例数据 ---------- */
+function seedState(){
+  const dimensions = [
+    {id:'dim_func', name:'功能需求', description:'系统应提供的功能、输入与输出行为', level:1, parentId:null},
+    {id:'dim_perf', name:'性能指标', description:'吞吐、时延、资源占用等量化指标', level:1, parentId:null},
+    {id:'dim_if', name:'接口与协议', description:'对外接口、协议、数据格式与时序', level:1, parentId:null},
+    {id:'dim_if_proto', name:'协议与时序', description:'握手、心跳、重连与时序约束', level:2, parentId:'dim_if'},
+    {id:'dim_if_data', name:'数据格式', description:'报文结构、编码与字段定义', level:2, parentId:'dim_if'},
+    {id:'dim_data', name:'数据与存储', description:'数据模型、持久化、容量与一致性', level:1, parentId:null},
+    {id:'dim_sec', name:'安全性', description:'身份认证、访问控制、加密与审计', level:1, parentId:null},
+    {id:'dim_sec_auth', name:'身份认证', description:'主体识别、凭证与授权', level:2, parentId:'dim_sec'},
+    {id:'dim_sec_data', name:'数据安全', description:'传输与存储加密、审计留痕', level:2, parentId:'dim_sec'},
+    {id:'dim_rel', name:'可靠性', description:'可用性、容错、冗余与恢复', level:1, parentId:null},
+    {id:'dim_hmi', name:'人机交互', description:'界面、提示、操作流程与可访问性', level:1, parentId:null},
+    {id:'dim_compat', name:'兼容性', description:'软硬件版本、生态与互操作', level:1, parentId:null},
+    {id:'dim_maint', name:'可维护性', description:'诊断、升级、配置与日志', level:1, parentId:null},
+    {id:'dim_test', name:'可测试性', description:'测试接口、可观测性与验收条件', level:1, parentId:null},
+    {id:'dim_env', name:'环境适应性', description:'温湿度、振动、电磁与防护等级', level:1, parentId:null},
+    {id:'dim_power', name:'功耗与能效', description:'供电范围、功耗预算与节能策略', level:1, parentId:null},
+    {id:'dim_fault', name:'故障处理', description:'异常检测、告警、降级与恢复', level:1, parentId:null},
+    {id:'dim_std', name:'合规与标准', description:'法规、行业标准与认证要求', level:1, parentId:null},
+    {id:'dim_cost', name:'成本与可制造性', description:'BOM 成本、供应链与生产测试', level:1, parentId:null}
+  ];
+  const dimensionGroups = [
+    {id:'dg_hw', name:'硬件设计基线', description:'面向硬件与结构工作项的维度集合', dimensionIds:['dim_func','dim_perf','dim_if','dim_rel','dim_env','dim_power','dim_maint','dim_std','dim_cost']},
+    {id:'dg_sw', name:'软件设计基线', description:'面向嵌入式与云端软件的维度集合', dimensionIds:['dim_func','dim_perf','dim_if','dim_data','dim_sec','dim_rel','dim_compat','dim_fault','dim_maint','dim_test']},
+    {id:'dg_common', name:'通用需求基线', description:'跨专业通用约束', dimensionIds:['dim_func','dim_sec','dim_rel','dim_test','dim_std']}
+  ];
+  const wi = (id, name, description, children) => ({id, name, description: description || '', children: children || []});
+  const domains = [
+    {
+      id:'dom_gw', workspaceId:'ws_main', name:'智能边缘网关', description:'面向工业现场的数据采集与边缘计算网关', dimensionGroupIds:['dg_hw','dg_common'],
+      subdomains:[
+        {id:'sd_gw_hw', name:'硬件平台', description:'主控、供电与通信硬件', workItems:[
+          wi('wi_gw_power','电源模块','宽压输入与多路输出', [
+            wi('wi_gw_power_ac','AC-DC 转换','交流输入整流与 PFC'),
+            wi('wi_gw_power_dc','DC-DC 分配','多路稳压输出'),
+            wi('wi_gw_power_prot','保护电路','过压、过流与反接保护')
+          ]),wi('wi_gw_mcu','主控 MCU','边缘计算主控'),
+          wi('wi_gw_mem','内存与存储','运行内存与掉电存储'),wi('wi_gw_comm','通信模组','4G / Wi-Fi 通信', [
+            wi('wi_gw_comm_4g','4G 模组','蜂窝数据链路'),
+            wi('wi_gw_comm_wifi','Wi-Fi 模组','本地无线接入')
+          ]),
+          wi('wi_gw_sensor','传感器接口','数字量与模拟量采集'),wi('wi_gw_clk','时钟与复位','RTC 与系统复位'),
+          wi('wi_gw_pcb','PCB 与结构','板卡与外壳结构'),wi('wi_gw_thermal','散热模块','被动散热设计')
+        ]},
+        {id:'sd_gw_sw', name:'嵌入式软件', description:'设备端固件与协议栈', workItems:[
+          wi('wi_gw_boot','启动引导','Bootloader'),wi('wi_gw_drv','设备驱动','外设驱动抽象层'),
+          wi('wi_gw_stack','协议栈','上行与下行通信协议', [
+            wi('wi_gw_stack_mqtt','MQTT 客户端','上行消息发布与订阅'),
+            wi('wi_gw_stack_modbus','Modbus 适配','现场设备协议转换')
+          ]),wi('wi_gw_collect','数据采集','轮询与事件采集'),
+          wi('wi_gw_cache','本地缓存','断点续传与离线缓存'),wi('wi_gw_ota','远程升级','差分升级与回滚'),
+          wi('wi_gw_log','日志系统','运行日志与故障记录'),wi('wi_gw_auth','安全认证','设备证书与密钥管理')
+        ]},
+        {id:'sd_gw_cloud', name:'云端服务', description:'接入、存储与运维平台', workItems:[
+          wi('wi_gw_access','接入网关','设备连接与鉴权'),wi('wi_gw_bus','消息总线','消息路由与分发'),
+          wi('wi_gw_db','数据存储','时序数据与配置数据'),wi('wi_gw_rule','规则引擎','边缘与云端规则'),
+          wi('wi_gw_alarm','监控告警','指标采集与告警'),wi('wi_gw_ops','运维后台','设备管理与配置下发')
+        ]}
+      ]
+    },
+    {
+      id:'dom_car', workspaceId:'ws_main', name:'车载信息终端', description:'面向前装市场的车载娱乐与通信终端', dimensionGroupIds:['dg_sw'],
+      subdomains:[
+        {id:'sd_car_ui', name:'显示交互', description:'屏幕渲染与人机交互', workItems:[
+          wi('wi_car_render','主屏渲染','图形界面渲染'),wi('wi_car_hmi','HMI 状态机','界面状态与导航'),
+          wi('wi_car_voice','语音交互','唤醒与语义解析'),wi('wi_car_key','按键输入','物理按键与触摸'),
+          wi('wi_car_theme','主题资源','皮肤与多语言资源')
+        ]},
+        {id:'sd_car_loc', name:'定位与通信', description:'定位、蜂窝与短距通信', workItems:[
+          wi('wi_car_gnss','GNSS 定位','多模卫星定位'),wi('wi_car_4g','4G 通信','蜂窝数据连接'),
+          wi('wi_car_wifi','Wi-Fi / 蓝牙','短距无线连接'),wi('wi_car_antenna','天线管理','天线切换与检测'),
+          wi('wi_car_roam','漫游切换','网络选择与重连')
+        ]},
+        {id:'sd_car_pwr', name:'电源管理', description:'整车供电与低功耗策略', workItems:[
+          wi('wi_car_sleep','休眠唤醒','低功耗状态机'),wi('wi_car_batt','电池监测','电压与电量检测'),
+          wi('wi_car_load','负载配电','多路电源输出'),wi('wi_car_protect','故障保护','过压、过流与反接保护')
+        ]}
+      ]
+    },
+    {
+      id:'dom_demo', workspaceId:'ws_rd', name:'研发演示产品', description:'研发工作区独立数据示例', dimensionGroupIds:['dg_common'],
+      subdomains:[
+        {id:'sd_demo_core', name:'核心模块', description:'演示用二级领域', workItems:[
+          wi('wi_demo_ctrl','控制器','主控单元'),wi('wi_demo_link','链路单元','通信链路'),
+          wi('wi_demo_pwr','供电单元','电源与保护')
+        ]}
+      ]
+    }
+  ];
+  const cells = {
+    ws_main:{dom_gw:{sd_gw_hw:{
+      wi_gw_power:{
+        dim_perf:'输入电压 9–36V DC；满载效率 ≥ 90%；输出纹波 ≤ 100mV。',
+        dim_sec_data:'支持反接、过压、过流保护；异常时切断输出并上报故障码。',
+        dim_env:'工作温度 -40℃ ~ +70℃；满足 GB/T 17626 浪涌要求。',
+        dim_cost:'BOM 成本目标 ≤ 45 元，宽压器件支持多来源替代。'
+      },
+      wi_gw_power_ac:{dim_perf:'输入 85–264V AC，功率因数 ≥ 0.95，转换效率 ≥ 92%。'},
+      wi_gw_comm_4g:{dim_if_proto:'支持 4G Cat.1，上行 MQTT over TLS 1.2。'},
+      wi_gw_mcu:{
+        dim_func:'完成协议解析、数据缓存与边缘规则计算，支持容器化应用部署。',
+        dim_perf:'启动到业务可用 ≤ 3s；持续 CPU 占用 ≤ 60%。'
+      },
+      wi_gw_comm:{dim_if_proto:'支持 4G Cat.1 与 Wi-Fi 802.11 b/g/n；上行 MQTT over TLS 1.2。'},
+      wi_gw_thermal:{dim_env:'自然冷却条件下外壳温升 ≤ 25℃。'}
+    },sd_gw_sw:{
+      wi_gw_stack:{dim_if_proto:'上行 MQTT 3.1.1，下行 JSON 指令；心跳 60s，断线重连退避 1–30s。'},
+      wi_gw_ota:{dim_maint:'支持差分升级与断点续传；升级失败自动回滚至上一版本。'},
+      wi_gw_auth:{dim_sec_auth:'设备证书双向认证；密钥存储于安全芯片，禁止明文导出。'}
+    },sd_gw_cloud:{
+      wi_gw_db:{dim_data:'时序数据保留 180 天，冷热分层；写入 P99 ≤ 200ms。'}
+    }},dom_car:{sd_car_ui:{
+      wi_car_render:{dim_perf:'首帧渲染 ≤ 500ms；页面切换动画稳定 60fps。'},
+      wi_car_voice:{dim_func:'支持离线唤醒词与在线语义解析，唤醒率 ≥ 95%。'}
+    },sd_car_loc:{
+      wi_car_gnss:{dim_func:'冷启动定位时间 ≤ 35s，开阔环境水平精度 ≤ 5m。'}
+    },sd_car_pwr:{
+      wi_car_sleep:{dim_power:'休眠电流 ≤ 2mA；ACC OFF 后 30s 进入低功耗模式。'}
+    }}},
+    ws_rd:{dom_demo:{sd_demo_core:{
+      wi_demo_ctrl:{dim_func:'管理演示流程与状态迁移。'},
+      wi_demo_link:{dim_if_proto:'采用 Modbus TCP 与上位机通信。'}
+    }}}
+  };
+  const workspaces = [
+    {id:'ws_main', name:'默认工作区', labels:Object.assign({}, DEFAULT_LABELS)},
+    {id:'ws_rd', name:'研发工作区', labels:{
+      workspace:'工作区', domainL1:'产品线', domainL2:'模块', workItem:'功能点',
+      dimensionGroup:'维度集', dimension:'全局维度', dimensionL1:'维度大类', dimensionL2:'维度细项', content:'设计要求'
+    }}
+  ];
+  return {version:2, workspaces, activeWorkspaceId:'ws_main', dimensions, dimensionGroups, domains, cells};
+}
+
+/* ---------- 归一化与迁移 ---------- */
+function normalizeWorkItems(list, depth){
+  if(!Array.isArray(list) || depth > 12) return [];
+  return list.filter(c => c && c.id && c.name).map(c => ({
+    id:String(c.id), name:String(c.name), description:String(c.description || ''),
+    children:normalizeWorkItems(c.children, depth + 1)
+  }));
+}
+function normalize(raw){
+  const s = (raw && typeof raw === 'object') ? raw : {};
+  const out = {version:2, workspaces:[], activeWorkspaceId:null, dimensions:[], dimensionGroups:[], domains:[], cells:{}};
+  const legacy = !Array.isArray(s.workspaces) || !s.workspaces.length;
+
+  if(legacy){
+    out.workspaces = [{id:'ws_default', name:'默认工作区', labels:Object.assign({}, DEFAULT_LABELS)}];
+    out.activeWorkspaceId = 'ws_default';
+  }else{
+    out.workspaces = s.workspaces.filter(w => w && w.id && w.name).map(w => ({
+      id:String(w.id), name:String(w.name), labels:Object.assign({}, DEFAULT_LABELS, (w.labels && typeof w.labels === 'object') ? w.labels : {})
+    }));
+    out.activeWorkspaceId = out.workspaces.some(w => w.id === s.activeWorkspaceId) ? s.activeWorkspaceId : out.workspaces[0].id;
+  }
+
+  if(Array.isArray(s.dimensions)){
+    out.dimensions = s.dimensions.filter(d => d && d.id && d.name).map(d => ({
+      id:String(d.id), name:String(d.name), description:String(d.description || ''),
+      level:d.level === 2 ? 2 : 1, parentId:d.level === 2 ? String(d.parentId || '') : null
+    }));
+  }
+  const rawGroups = legacy ? s.templates : s.dimensionGroups;
+  if(Array.isArray(rawGroups)){
+    out.dimensionGroups = rawGroups.filter(g => g && g.id && g.name).map(g => ({
+      id:String(g.id), name:String(g.name), description:String(g.description || ''),
+      dimensionIds:Array.isArray(g.dimensionIds) ? g.dimensionIds.map(String) : []
+    }));
+  }
+  const rawDomains = legacy ? s.projects : s.domains;
+  if(Array.isArray(rawDomains)){
+    out.domains = rawDomains.filter(d => d && d.id && d.name).map(d => {
+      const rawSubs = legacy ? d.subsystems : d.subdomains;
+      return {
+        id:String(d.id), name:String(d.name), description:String(d.description || ''),
+        workspaceId:legacy ? out.activeWorkspaceId : (s.workspaces.some(w => w.id === d.workspaceId) ? String(d.workspaceId) : out.activeWorkspaceId),
+        dimensionGroupIds:Array.isArray(d.dimensionGroupIds) ? d.dimensionGroupIds.map(String) : (Array.isArray(d.templateIds) ? d.templateIds.map(String) : []),
+        subdomains:Array.isArray(rawSubs) ? rawSubs.filter(x => x && x.id && x.name).map(x => ({
+          id:String(x.id), name:String(x.name), description:String(x.description || ''),
+          workItems:normalizeWorkItems(legacy ? x.components : x.workItems, 0)
+        })) : []
+      };
+    });
+  }
+  const rawCells = (s.cells && typeof s.cells === 'object') ? s.cells : {};
+  const wsIds = new Set(out.workspaces.map(w => w.id));
+  const buckets = legacy
+    ? [[out.activeWorkspaceId, rawCells]]
+    : Object.keys(rawCells).filter(k => wsIds.has(k)).map(k => [k, rawCells[k]]);
+  buckets.forEach(([wsId, bucket]) => {
+    out.cells[wsId] = {};
+    Object.keys(bucket || {}).forEach(did => {
+      const subs = bucket[did];
+      if(!subs || typeof subs !== 'object') return;
+      out.cells[wsId][did] = {};
+      Object.keys(subs).forEach(sid => {
+        const items = subs[sid];
+        if(!items || typeof items !== 'object') return;
+        out.cells[wsId][did][sid] = {};
+        Object.keys(items).forEach(iid => {
+          const dims = items[iid];
+          if(!dims || typeof dims !== 'object') return;
+          out.cells[wsId][did][sid][iid] = {};
+          Object.keys(dims).forEach(did2 => {
+            if(typeof dims[did2] === 'string' && dims[did2].length) out.cells[wsId][did][sid][iid][did2] = dims[did2];
+          });
+        });
+      });
+    });
+  });
+  return out;
+}
+
+let state;
+try{
+  const saved = localStorage.getItem(KEY) || localStorage.getItem('reqMatrix.state.v1');
+  state = saved ? normalize(JSON.parse(saved)) : seedState();
+}catch(e){
+  state = seedState();
+}
+const ui = {
+  view:'workbench', settingsSection:'domains',
+  workspaceId:state.activeWorkspaceId,
+  domainId:null, subdomainId:null, configDomainId:null, configSubdomainId:null,
+  filter:'', activeCell:null, collapsed:{}
+};
+
+/* ---------- 通用存取 ---------- */
+function currentWorkspace(){
+  return state.workspaces.find(w => w.id === state.activeWorkspaceId) || state.workspaces[0] || null;
+}
+function label(key){
+  const ws = currentWorkspace();
+  return (ws && ws.labels && ws.labels[key]) || DEFAULT_LABELS[key] || key;
+}
+function workspaceDomains(){
+  const ws = currentWorkspace();
+  return state.domains.filter(d => d.workspaceId === (ws && ws.id));
+}
+function currentDomain(){
+  const ds = workspaceDomains();
+  return ds.find(d => d.id === ui.domainId) || ds[0] || null;
+}
+function currentSubdomain(){
+  const d = currentDomain();
+  if(!d) return null;
+  return d.subdomains.find(s => s.id === ui.subdomainId) || d.subdomains[0] || null;
+}
+function configDomain(){
+  const ds = workspaceDomains();
+  return ds.find(d => d.id === ui.configDomainId) || ds[0] || null;
+}
+function configSubdomain(){
+  const d = configDomain();
+  if(!d) return null;
+  return d.subdomains.find(s => s.id === ui.configSubdomainId) || d.subdomains[0] || null;
+}
+function syncSelection(){
+  const ds = workspaceDomains();
+  ui.domainId = ds[0] ? ds[0].id : null;
+  ui.subdomainId = ds[0] && ds[0].subdomains[0] ? ds[0].subdomains[0].id : null;
+  ui.configDomainId = ui.domainId;
+  ui.configSubdomainId = ui.subdomainId;
+  ui.filter = ''; ui.activeCell = null; ui.collapsed = {};
+}
+syncSelection();
+
+function buildWorkItemRows(sub, opts){
+  const rows = [];
+  const ignoreCollapse = !!(opts && opts.ignoreCollapse);
+  const visibleIds = opts && opts.visibleIds;
+  const walk = (list, depth, parentId, path, ancestors) => {
+    const arr = list || [];
+    arr.forEach((c, i) => {
+      const children = Array.isArray(c.children) ? c.children : [];
+      const collapsed = !!ui.collapsed[c.id];
+      const nodePath = path.concat([i + 1]);
+      if(!visibleIds || visibleIds.has(c.id)){
+        rows.push({node:c, depth, parentId, path:nodePath, ancestors, isLast:i === arr.length - 1, hasChildren:children.length > 0, collapsed});
+      }
+      if(children.length && (ignoreCollapse || !collapsed)){
+        walk(children, depth + 1, c.id, nodePath, ancestors.concat([{id:c.id, isLast:i === arr.length - 1}]));
+      }
+    });
+  };
+  walk(sub && sub.workItems, 0, null, [], []);
+  return rows;
+}
+function filteredWorkItemRows(sub, keyword){
+  if(!keyword) return buildWorkItemRows(sub);
+  const all = buildWorkItemRows(sub, {ignoreCollapse:true});
+  const parentOf = {};
+  all.forEach(r => { parentOf[r.node.id] = r.parentId; });
+  const ids = new Set();
+  all.forEach(r => {
+    if(r.node.name.toLowerCase().indexOf(keyword) >= 0){
+      let cur = r.node.id, guard = 0;
+      while(cur && guard++ < 1000){ ids.add(cur); cur = parentOf[cur]; }
+    }
+  });
+  return buildWorkItemRows(sub, {ignoreCollapse:true, visibleIds:ids});
+}
+function findWorkItemEntry(sub, id){
+  const walk = list => {
+    for(const c of (list || [])){
+      if(c.id === id) return {node:c, list};
+      const hit = walk(c.children || []);
+      if(hit) return hit;
+    }
+    return null;
+  };
+  return sub ? walk(sub.workItems || []) : null;
+}
+function descendantIds(node){
+  const ids = [];
+  const walk = c => { ids.push(c.id); (c.children || []).forEach(walk); };
+  walk(node);
+  return ids;
+}
+function cloneWorkItems(list, mapC){
+  return (list || []).map(c => {
+    const nid = uid('wi');
+    mapC[c.id] = nid;
+    return {id:nid, name:c.name, description:c.description || '', children:cloneWorkItems(c.children, mapC)};
+  });
+}
+function nextAvailableName(base, exists){
+  if(!exists(base)) return base;
+  let n = 2;
+  while(exists(base + ' (' + n + ')')) n++;
+  return base + ' (' + n + ')';
+}
+function uniqueWorkspaceName(base){
+  return nextAvailableName(base, name => state.workspaces.some(x => x.name === name));
+}
+function uniqueDomainName(base){
+  return nextAvailableName(base, name => workspaceDomains().some(x => x.name === name));
+}
+function cloneWorkspace(src, name, labels){
+  const wsid = uid('ws'), mapD = {}, mapS = {}, mapC = {};
+  const domains = state.domains.filter(x => x.workspaceId === src.id).map(d => {
+    const did = uid('dom'); mapD[d.id] = did;
+    const subdomains = d.subdomains.map(s => {
+      const sid = uid('sd'); mapS[s.id] = sid;
+      return {
+        id:sid, name:s.name, description:s.description,
+        workItems:s.workItems.map(c => {
+          const cid = uid('wi'); mapC[c.id] = cid;
+          return {id:cid, name:c.name, description:c.description || '', children:cloneWorkItems(c.children, mapC)};
+        })
+      };
+    });
+    return {id:did, workspaceId:wsid, name:d.name, description:d.description, dimensionGroupIds:d.dimensionGroupIds.slice(), subdomains};
+  });
+  if(state.cells[src.id]){
+    const dst = {};
+    Object.keys(state.cells[src.id]).forEach(did => {
+      const ndid = mapD[did]; if(!ndid) return;
+      const subCells = {};
+      Object.keys(state.cells[src.id][did]).forEach(sid => {
+        const nsid = mapS[sid]; if(!nsid) return;
+        const itemCells = {};
+        Object.keys(state.cells[src.id][did][sid]).forEach(cid => {
+          const ncid = mapC[cid]; if(!ncid) return;
+          itemCells[ncid] = Object.assign({}, state.cells[src.id][did][sid][cid]);
+        });
+        subCells[nsid] = itemCells;
+      });
+      dst[ndid] = subCells;
+    });
+    state.cells[wsid] = dst;
+  }
+  const clone = {id:wsid, name, labels:Object.assign({}, labels)};
+  state.workspaces.push(clone);
+  state.domains.push(...domains);
+  return clone;
+}
+function effectiveColumns(domain){
+  const cols = [], seen = new Set();
+  const add = (l1, l2) => {
+    if(seen.has(l2.id)) return;
+    seen.add(l2.id);
+    cols.push({l1, l2});
+  };
+  (domain && domain.dimensionGroupIds || []).forEach(gid => {
+    const g = state.dimensionGroups.find(x => x.id === gid);
+    if(!g) return;
+    g.dimensionIds.forEach(id => {
+      const d = state.dimensions.find(x => x.id === id);
+      if(!d) return;
+      if(d.level === 1){
+        const children = state.dimensions.filter(x => x.level === 2 && x.parentId === d.id);
+        if(children.length) children.forEach(c => add(d, c)); else add(d, d);
+      }else{
+        const parent = state.dimensions.find(x => x.id === d.parentId) || d;
+        add(parent, d);
+      }
+    });
+  });
+  return cols;
+}
+function cellBucket(domainId, subId){
+  const ws = currentWorkspace();
+  if(!ws) return {};
+  return (((state.cells[ws.id] || {})[domainId] || {})[subId] || {});
+}
+function getCell(domainId, subId, itemId, dimId){
+  const m = cellBucket(domainId, subId);
+  return (m[itemId] && m[itemId][dimId]) || '';
+}
+function setCell(domainId, subId, itemId, dimId, value){
+  const ws = currentWorkspace();
+  if(!ws) return;
+  if(!state.cells[ws.id]) state.cells[ws.id] = {};
+  if(!state.cells[ws.id][domainId]) state.cells[ws.id][domainId] = {};
+  if(!state.cells[ws.id][domainId][subId]) state.cells[ws.id][domainId][subId] = {};
+  const bucket = state.cells[ws.id][domainId][subId];
+  if(!bucket[itemId]) bucket[itemId] = {};
+  if(value) bucket[itemId][dimId] = value; else delete bucket[itemId][dimId];
+}
+function filledCount(domain, sub){
+  if(!domain || !sub) return 0;
+  const m = cellBucket(domain.id, sub.id);
+  return Object.keys(m).reduce((n, iid) => n + Object.keys(m[iid] || {}).length, 0);
+}
+
+
+/* ---------- 保存与流程控制 ---------- */
+let saveTimer = null;
+function saveState(){
+  try{ localStorage.setItem(KEY, JSON.stringify(state)); }
+  catch(e){ showToast('本地保存失败：存储空间不足，请导出 JSON', true); }
+  const el = document.getElementById('saveState');
+  if(el) el.textContent = '已保存 ' + pad2(new Date().getHours()) + ':' + pad2(new Date().getMinutes()) + ':' + pad2(new Date().getSeconds());
+}
+function scheduleSave(){ clearTimeout(saveTimer); saveTimer = setTimeout(saveState, 500); }
+function flushSave(){ if(saveTimer){ clearTimeout(saveTimer); saveTimer = null; } saveState(); }
+function mutate(){ saveState(); render(); }
+function resetUi(){
+  state.activeWorkspaceId = state.workspaces[0] ? state.workspaces[0].id : null;
+  ui.workspaceId = state.activeWorkspaceId;
+  syncSelection();
+}
+function goSettings(section){
+  ui.view = 'settings';
+  ui.settingsSection = section;
+  if(section === 'subdomains' || section === 'workItems'){
+    const d = currentDomain();
+    ui.configDomainId = d ? d.id : null;
+    ui.configSubdomainId = currentSubdomain() ? currentSubdomain().id : null;
+  }
+  render();
+}
+function switchWorkspace(id){
+  if(!state.workspaces.some(w => w.id === id)) return;
+  state.activeWorkspaceId = id;
+  ui.workspaceId = id;
+  syncSelection();
+  mutate();
+}
+
+/* ---------- 弹窗 ---------- */
+function formError(root, msg){ const el = root.querySelector('.form-error'); if(el) el.textContent = msg; }
+function openModal(cfg){
+  modalRoot.innerHTML =
+    '<div class="overlay"><div class="modal" style="width:' + (cfg.width || 520) + 'px">' +
+      '<div class="modal-head"><span>' + esc(cfg.title) + '</span><button type="button" class="icon-btn" data-close="1">✕</button></div>' +
+      '<div class="modal-body">' + cfg.body + '</div>' +
+      (cfg.closeOnly
+        ? '<div class="modal-foot"><button type="button" class="btn" data-close="1">关闭</button></div>'
+        : '<div class="modal-foot"><button type="button" class="btn ghost" data-close="1">取消</button>' +
+          '<button type="button" class="btn" data-submit="1">' + esc(cfg.submitText || '保存') + '</button></div>') +
+    '</div></div>';
+  modalRoot.querySelectorAll('[data-close]').forEach(b => b.onclick = closeModal);
+  modalRoot.querySelector('.overlay').addEventListener('mousedown', e => { if(e.target.classList.contains('overlay')) closeModal(); });
+  if(!cfg.closeOnly){
+    modalRoot.querySelector('[data-submit]').onclick = () => {
+      const err = modalRoot.querySelector('.form-error');
+      if(err) err.textContent = '';
+      if(cfg.onSubmit(modalRoot) === false) return;
+      closeModal();
+    };
+  }
+  const first = modalRoot.querySelector('.modal-body input[type=text], .modal-body textarea');
+  if(first) setTimeout(() => first.focus(), 0);
+}
+function closeModal(){ modalRoot.innerHTML = ''; }
+function confirmDialog(title, message, onYes, yesText){
+  openModal({
+    title, submitText:yesText || '确认删除',
+    body:'<p style="margin:0;line-height:1.75">' + esc(message) + '</p><div class="form-error"></div>',
+    onSubmit:() => { onYes(); }
+  });
+}
+
+/* ---------- 帮助 ---------- */
+function showHelp(){
+  const box = (x, y, w, h, key, sub) =>
+    '<rect class="hg-box" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="6"/>' +
+    '<text class="hg-key" x="' + (x + w / 2) + '" y="' + (y + 19) + '" text-anchor="middle">' + key + '</text>' +
+    '<text class="hg-sub" x="' + (x + w / 2) + '" y="' + (y + 35) + '" text-anchor="middle">' + sub + '</text>';
+  const down = (x, y1, y2) =>
+    '<path class="hg-line" d="M' + x + ',' + y1 + ' L' + x + ',' + (y2 - 3) + '"/>';
+  const svg =
+    '<svg class="help-graph" viewBox="0 0 640 342" role="img" aria-label="ConceptMatrix 概念关系图">' +
+      '<defs>' +
+        '<marker id="helpArrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#94a3b8"/></marker>' +
+        '<marker id="helpArrowBlue" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#2563eb"/></marker>' +
+      '</defs>' +
+      '<text class="hg-title" x="16" y="16">数据层级 · 按工作区隔离</text>' +
+      '<text class="hg-title" x="444" y="16">维度体系 · 全局共享</text>' +
+      box(16, 30, 180, 44, '工作区', '名称系统 + 数据隔离') +
+      down(106, 74, 102) +
+      box(16, 102, 180, 44, '一级领域', '一级标签页') +
+      down(106, 146, 174) +
+      box(16, 174, 180, 44, '二级领域', '二级标签页') +
+      down(106, 218, 246) +
+      box(16, 246, 180, 44, '工作项树', '矩阵行 · 可折叠') +
+      box(444, 30, 180, 44, '全局维度', '跨工作区共享') +
+      down(534, 74, 102) +
+      box(444, 102, 180, 44, '一级维度', '分组表头') +
+      down(534, 146, 174) +
+      box(444, 174, 180, 44, '二级维度', '矩阵列') +
+      down(534, 218, 246) +
+      box(444, 246, 180, 44, '维度组', '维度集合') +
+      '<path class="hg-link" d="M444,268 C360,268 360,124 200,124"/>' +
+      '<text class="hg-link-label" x="296" y="190" text-anchor="middle">关联为有效列</text>' +
+      '<path class="hg-line" d="M106,290 C106,304 120,308 150,310"/>' +
+      '<path class="hg-line" d="M534,290 C534,304 520,308 490,310"/>' +
+      '<rect class="hg-box" x="150" y="300" width="340" height="36" rx="6"/>' +
+      '<text class="hg-key" x="320" y="323" text-anchor="middle">需求矩阵：工作项为行，二级维度为列，单元格填写需求内容</text>' +
+    '</svg>';
+  const body =
+    '<p class="help-intro">ConceptMatrix 将概念与其显示名称解耦：内部标识固定，界面文案由当前工作区的名称系统提供。数据结构不随术语变化。</p>' +
+    svg +
+    '<div class="help-sec"><h4>概念关系</h4><ul>' +
+      '<li><b>工作区</b>：顶层容器；领域树、工作项树与需求内容相互隔离，每个工作区可独立定义概念显示名称。</li>' +
+      '<li><b>一级领域 / 二级领域</b>：两级分类，对应工作台的一级标签页与二级标签页。</li>' +
+      '<li><b>工作项树</b>：矩阵的行，支持多级子部件与折叠，编号采用点号分层（1 / 1.1 / 1.1.2）。</li>' +
+      '<li><b>全局维度</b>：跨工作区共享，分一级维度（分组表头）与二级维度（矩阵列）；无二级维度时生成同名虚拟列。</li>' +
+      '<li><b>维度组</b>：一组维度的集合；关联到一级领域后，其二级维度构成该领域的有效列。</li>' +
+      '<li><b>需求内容</b>：填写在「工作项 × 二级维度」的单元格中，按工作区隔离并稀疏存储。</li>' +
+    '</ul></div>' +
+    '<div class="help-sec"><h4>使用方法</h4><ol>' +
+      '<li>在顶栏选择工作区；需要新术语时到「设置 → 工作区配置」新建工作区并编辑名称系统。</li>' +
+      '<li>在设置页依次维护领域、工作项、全局维度与维度组，并在「关联总览」把维度组关联到一级领域。</li>' +
+      '<li>在工作台通过一 / 二级标签定位工作区，单击单元格编辑；Enter 下移、Tab 右移、Shift+Enter 换行、Esc 取消。</li>' +
+      '<li>数据自动保存在浏览器本地；通过顶栏「导出 JSON / 导入 JSON」迁移或归档。</li>' +
+    '</ol></div>';
+  openModal({title:'ConceptMatrix · 概念与使用说明', width:780, closeOnly:true, body});
+}
+
+/* ---------- 渲染：工作台 ---------- */
+function render(){
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.view === ui.view));
+  const tagline = document.getElementById('tagline');
+  if(tagline) tagline.textContent = [label('domainL1'), label('domainL2'), label('workItem'), label('dimensionL2')].join(' → ');
+  renderWorkspacePicker();
+  if(ui.view === 'settings') renderSettings(); else renderWorkbench();
+}
+function renderWorkspacePicker(){
+  const sel = document.getElementById('workspaceSelect');
+  const lbl = document.getElementById('workspaceLabel');
+  if(lbl) lbl.textContent = label('workspace');
+  if(!sel) return;
+  const options = state.workspaces.map(w =>
+    '<option value="' + esc(w.id) + '"' + (w.id === ui.workspaceId ? ' selected' : '') + '>' + esc(w.name) + '</option>').join('');
+  if(sel.innerHTML !== options) sel.innerHTML = options;
+  else sel.value = ui.workspaceId || '';
+}
+function renderWorkbench(){
+  const ws = currentWorkspace();
+  if(!ws){
+    main.innerHTML = '<div class="view wb-view"><div class="card empty"><div class="big">尚未创建工作区</div>' +
+      '<div>请到「设置 → 工作区配置」创建工作区。</div><button class="btn" data-act="goSettingsWorkspaces">前往设置创建工作区</button></div></div>';
+    return;
+  }
+  const d = currentDomain();
+  if(!d){
+    main.innerHTML = '<div class="view wb-view"><div class="card empty"><div class="big">尚无' + esc(label('domainL1')) + '</div>' +
+      '<div>请先到「设置 → ' + esc(label('domainL1')) + '管理」创建。</div><button class="btn" data-act="goSettingsDomains">前往设置创建' + esc(label('domainL1')) + '</button></div></div>';
+    return;
+  }
+  const sub = currentSubdomain();
+  const cols = effectiveColumns(d);
+  const domainTabs = workspaceDomains().map(x =>
+    '<button class="ptab' + (x.id === d.id ? ' active' : '') + '" data-act="switchDomain" data-id="' + esc(x.id) + '">' + esc(x.name) + '</button>').join('');
+  const subTabs = d.subdomains.length
+    ? d.subdomains.map(s => '<button class="subtab' + (sub && s.id === sub.id ? ' active' : '') + '" data-act="switchSubdomain" data-id="' + esc(s.id) + '">' + esc(s.name) + '</button>').join('')
+    : '<span style="color:#9ca3af">尚未创建' + esc(label('domainL2')) + '</span>';
+  const tags = d.dimensionGroupIds.length
+    ? d.dimensionGroupIds.map(id => { const g = state.dimensionGroups.find(x => x.id === id); return g ? '<span class="tag">' + esc(g.name) + '</span>' : ''; }).join('')
+    : '<span class="tag gray">未关联' + esc(label('dimensionGroup')) + '</span>';
+
+  main.innerHTML =
+    '<div class="view wb-view"><div class="wb">' +
+      '<div class="toolbar card">' +
+        '<div class="trow" style="flex-wrap:nowrap"><label style="min-width:42px">' + esc(label('domainL1')) + '</label><div class="ptabs">' + domainTabs + '</div></div>' +
+        '<div class="trow"><label style="min-width:42px">' + esc(label('domainL2')) + '</label><div class="subtabs">' + subTabs + '</div></div>' +
+        '<div class="trow"><label>' + esc(label('dimensionGroup')) + '</label>' + tags + '<span class="spacer"></span>' +
+          '<input type="text" id="workItemFilter" placeholder="筛选' + esc(label('workItem')) + '名称…" value="' + esc(ui.filter) + '" style="width:190px">' +
+        '</div>' +
+      '</div>' +
+      '<div class="matrix-card card">' +
+        '<div class="matrix-meta">' +
+          '<span>' + esc(label('domainL1')) + ' <b>' + esc(d.name) + '</b></span>' +
+          '<span>' + esc(label('domainL2')) + ' <b>' + esc(sub ? sub.name : '—') + '</b></span>' +
+          '<span>' + esc(label('workItem')) + ' <b id="workItemCount">' + (sub ? buildWorkItemRows(sub, {ignoreCollapse:true}).length : 0) + '</b></span>' +
+          '<span>' + esc(label('dimensionL2')) + ' <b>' + cols.length + '</b></span>' +
+          '<span>已填写 <b id="fillCount">' + (sub ? filledCount(d, sub) : 0) + '</b> 格</span>' +
+          '<span class="hint">单击编辑 · Enter 下移 · Tab 右移 · Shift+Enter 换行 · Esc 取消 · ▾ 折叠子项</span>' +
+        '</div><div class="matrix-wrap" id="matrixWrap"></div>' +
+      '</div>' +
+    '</div></div>';
+  renderMatrix();
+}
+function guideHtml(row, hasVisibleChildren){
+  if(!row.depth && !hasVisibleChildren) return '';
+  let out = '<span class="tguides">';
+  for(let i = 0; i < row.depth; i++){
+    const x = i * 20 + 10;
+    let lastDesc = row.isLast;
+    for(let k = i + 1; k < row.depth; k++) lastDesc = lastDesc && !!(row.ancestors[k] && row.ancestors[k].isLast);
+    out += '<i' + (lastDesc ? ' class="half"' : '') + ' style="left:' + x + 'px"></i>';
+    if(i === row.depth - 1) out += '<b style="left:' + x + 'px;width:' + (row.hasChildren ? 10 : 32) + 'px"></b>';
+  }
+  if(hasVisibleChildren) out += '<i class="lower" style="left:' + (row.depth * 20 + 10) + 'px"></i>';
+  return out + '</span>';
+}
+function renderMatrix(){
+  const wrap = document.getElementById('matrixWrap');
+  if(!wrap) return;
+  const d = currentDomain(), sub = currentSubdomain();
+  if(!d || !sub){
+    wrap.innerHTML = '<div class="empty"><div class="big">该' + esc(label('domainL1')) + '尚无' + esc(label('domainL2')) + '</div><button class="btn" data-act="goSettingsSubdomains">前往设置创建' + esc(label('domainL2')) + '</button></div>';
+    return;
+  }
+  const cols = effectiveColumns(d);
+  if(!cols.length){
+    wrap.innerHTML = '<div class="empty"><div class="big">当前' + esc(label('domainL1')) + '未关联' + esc(label('dimensionGroup')) + '，因此没有' + esc(label('dimensionL2')) + '</div><button class="btn" data-act="goSettingsAssoc">前往设置关联' + esc(label('dimensionGroup')) + '</button></div>';
+    return;
+  }
+  const keyword = ui.filter.trim().toLowerCase();
+  const rows = filteredWorkItemRows(sub, keyword);
+  if(!rows.length){
+    wrap.innerHTML = '<div class="empty"><div class="big">' + (keyword ? '没有匹配的' + esc(label('workItem')) : '该' + esc(label('domainL2')) + '尚无' + esc(label('workItem'))) + '</div><button class="btn" data-act="goSettingsWorkItems">前往设置添加' + esc(label('workItem')) + '</button></div>';
+    return;
+  }
+  const sp = wrap.scrollTop, sl = wrap.scrollLeft;
+  let html = '<table class="matrix"><thead><tr><th class="corner" rowspan="2">' + esc(label('workItem')) + ' / ' + esc(label('dimensionL2')) + '</th>';
+  for(let i = 0; i < cols.length;){
+    const l1 = cols[i].l1;
+    let n = 1;
+    while(i + n < cols.length && cols[i + n].l1.id === l1.id) n++;
+    html += '<th class="l1group" colspan="' + n + '" title="' + esc(l1.description) + '">' + esc(l1.name) + '</th>';
+    i += n;
+  }
+  html += '</tr><tr>';
+  cols.forEach(col => {
+    html += '<th class="dim" title="' + esc(col.l2.description) + '"><span class="dim-idx">' + esc(col.l2.id === col.l1.id ? '·' : col.l1.name) + '</span><span class="dim-name">' + esc(col.l2.name) + '</span></th>';
+  });
+  html += '</tr></thead><tbody>';
+  rows.forEach((row, ri) => {
+    const wi = row.node;
+    const next = rows[ri + 1];
+    const hasVisibleChildren = !!next && next.depth > row.depth;
+    const toggle = row.hasChildren
+      ? '<button class="tree-toggle" data-act="toggleWorkItem" data-id="' + esc(wi.id) + '" title="' + (row.collapsed ? '展开子项' : '折叠子项') + '">' + (row.collapsed ? '▸' : '▾') + '</button>'
+      : '<span class="tree-leaf"></span>';
+    html += '<tr><th class="row-head" title="' + esc(wi.description || wi.name) + '">' + guideHtml(row, hasVisibleChildren) +
+      '<span class="row-index">' + esc(row.path.join('.')) + '</span>' +
+      '<span class="tree-indent" style="width:' + (row.depth * 20) + 'px"></span>' + toggle +
+      '<span class="row-name">' + esc(wi.name) + '</span></th>';
+    cols.forEach(col => {
+      const v = getCell(d.id, sub.id, wi.id, col.l2.id);
+      html += '<td class="cell" tabindex="-1" data-act="cell" data-p="' + esc(d.id) + '" data-s="' + esc(sub.id) + '" data-c="' + esc(wi.id) + '" data-d="' + esc(col.l2.id) + '"><div class="cell-content">' + esc(v) + '</div></td>';
+    });
+    html += '</tr>';
+  });
+  html += '</tbody></table>';
+  wrap.innerHTML = html;
+  wrap.scrollTop = sp; wrap.scrollLeft = sl;
+  applyActiveClass();
+  const cc = document.getElementById('workItemCount');
+  if(cc) cc.textContent = rows.length + ' / ' + buildWorkItemRows(sub, {ignoreCollapse:true}).length;
+}
+function applyActiveClass(){
+  const wrap = document.getElementById('matrixWrap');
+  if(!wrap) return;
+  wrap.querySelectorAll('td.cell.active').forEach(td => td.classList.remove('active'));
+  if(!ui.activeCell) return;
+  wrap.querySelectorAll('td.cell').forEach(td => {
+    if(td.dataset.c === ui.activeCell.c && td.dataset.d === ui.activeCell.d) td.classList.add('active');
+  });
+}
+function findActiveTd(){
+  if(!ui.activeCell) return null;
+  const wrap = document.getElementById('matrixWrap');
+  if(!wrap) return null;
+  let found = null;
+  wrap.querySelectorAll('td.cell').forEach(td => {
+    if(!found && td.dataset.c === ui.activeCell.c && td.dataset.d === ui.activeCell.d) found = td;
+  });
+  return found;
+}
+
+/* ---------- 单元格编辑 ---------- */
+function autoSize(ta){
+  ta.style.height = 'auto';
+  ta.style.height = Math.max(42, Math.min(220, ta.scrollHeight)) + 'px';
+}
+function startEdit(td){
+  if(!td) return;
+  const old = document.querySelector('td.cell.editing .cell-editor');
+  if(old && old !== td.querySelector('.cell-editor')) commitEditor(old);
+  const value = getCell(td.dataset.p, td.dataset.s, td.dataset.c, td.dataset.d);
+  ui.activeCell = {c:td.dataset.c, d:td.dataset.d};
+  td.dataset.orig = value;
+  td.classList.add('editing', 'active');
+  td.innerHTML = '<textarea class="cell-editor" spellcheck="false" placeholder="填写' + esc(label('content')) + '…">' + esc(value) + '</textarea>';
+  const ta = td.querySelector('textarea');
+  ta.focus();
+  ta.setSelectionRange(ta.value.length, ta.value.length);
+  autoSize(ta);
+}
+function commitEditor(ta){
+  if(!ta || ta.dataset.done) return;
+  ta.dataset.done = '1';
+  const td = ta.closest('td.cell');
+  if(!td) return;
+  setCell(td.dataset.p, td.dataset.s, td.dataset.c, td.dataset.d, ta.value);
+  td.classList.remove('editing');
+  td.innerHTML = '<div class="cell-content">' + esc(ta.value) + '</div>';
+  updateFillCount();
+  flushSave();
+}
+function cancelEditor(ta){
+  if(!ta || ta.dataset.done) return;
+  ta.dataset.done = '1';
+  const td = ta.closest('td.cell');
+  if(!td) return;
+  td.classList.remove('editing');
+  td.innerHTML = '<div class="cell-content">' + esc(td.dataset.orig || '') + '</div>';
+  td.focus();
+}
+function updateFillCount(){
+  const d = currentDomain(), s = currentSubdomain(), el = document.getElementById('fillCount');
+  if(d && s && el) el.textContent = filledCount(d, s);
+}
+function moveActive(dr, dc, edit){
+  const td = findActiveTd();
+  if(!td) return;
+  const rows = Array.from(document.querySelectorAll('#matrixWrap tbody tr')).map(tr => Array.from(tr.querySelectorAll('td.cell')));
+  if(!rows.length) return;
+  let r = -1, c = -1;
+  rows.forEach((row, i) => { const j = row.indexOf(td); if(j >= 0){ r = i; c = j; } });
+  if(r < 0 || c < 0) return;
+  let nr = Math.max(0, Math.min(rows.length - 1, r + dr));
+  let nc = c + dc;
+  if(dc > 0 && nc >= rows[0].length){ nr = Math.min(rows.length - 1, r + 1); nc = 0; }
+  if(dc < 0 && nc < 0){ nr = Math.max(0, r - 1); nc = rows[0].length - 1; }
+  nc = Math.max(0, Math.min(rows[0].length - 1, nc));
+  const next = rows[nr][nc];
+  if(!next) return;
+  ui.activeCell = {c:next.dataset.c, d:next.dataset.d};
+  document.querySelectorAll('#matrixWrap td.cell.active').forEach(x => x.classList.remove('active'));
+  next.classList.add('active');
+  next.scrollIntoView({block:'nearest', inline:'nearest'});
+  if(edit) startEdit(next); else next.focus();
+}
+
+
+/* ---------- 表单 ---------- */
+function groupCheckboxes(checked){
+  if(!state.dimensionGroups.length) return '<div style="color:#9ca3af;font-size:12px">尚无' + esc(label('dimensionGroup')) + '，请先创建</div>';
+  return '<div class="check-list">' + state.dimensionGroups.map(g =>
+    '<label class="check-row"><input type="checkbox" name="grp" value="' + esc(g.id) + '"' + (checked.indexOf(g.id) >= 0 ? ' checked' : '') + '>' +
+    esc(g.name) + '<small>' + g.dimensionIds.length + ' 项</small></label>').join('') + '</div>';
+}
+function dimensionCheckboxes(checked){
+  if(!state.dimensions.length) return '<div style="color:#9ca3af;font-size:12px">' + esc(label('dimension')) + '库为空，请先创建</div>';
+  let html = '<div class="check-list">';
+  state.dimensions.filter(d => d.level === 1).forEach(d => {
+    const kids = state.dimensions.filter(x => x.level === 2 && x.parentId === d.id);
+    html += '<label class="check-row"><input type="checkbox" name="dim" value="' + esc(d.id) + '"' + (checked.indexOf(d.id) >= 0 ? ' checked' : '') + '>' +
+      esc(d.name) + '<small>' + esc(label('dimensionL1')) + (kids.length ? ' · ' + kids.length + ' ' + esc(label('dimensionL2')) : '') + '</small></label>';
+    kids.forEach(k => {
+      html += '<label class="check-row" style="padding-left:26px"><input type="checkbox" name="dim" value="' + esc(k.id) + '"' + (checked.indexOf(k.id) >= 0 ? ' checked' : '') + '>' +
+        esc(k.name) + '<small>' + esc(label('dimensionL2')) + '</small></label>';
+    });
+  });
+  return html + '</div>';
+}
+function purgeDimensionIds(ids){
+  state.dimensionGroups.forEach(g => { g.dimensionIds = g.dimensionIds.filter(id => ids.indexOf(id) < 0); });
+  Object.keys(state.cells).forEach(ws => {
+    Object.keys(state.cells[ws]).forEach(d => {
+      Object.keys(state.cells[ws][d]).forEach(s => {
+        Object.keys(state.cells[ws][d][s]).forEach(i => {
+          ids.forEach(id => { delete state.cells[ws][d][s][i][id]; });
+        });
+      });
+    });
+  });
+}
+function workspaceModal(existing){
+  const w = existing || null;
+  const fields = LABEL_FIELDS.map(([key, def]) =>
+    '<div class="field"><label>' + esc(def) + '的显示名称</label><input type="text" name="lb_' + key + '" value="' +
+    esc((w && w.labels && w.labels[key]) || DEFAULT_LABELS[key]) + '"></div>').join('');
+  const sourceOptions = '<option value="">空白新建</option>' +
+    state.workspaces.filter(x => !w || x.id !== w.id).map(x =>
+      '<option value="' + esc(x.id) + '">' + esc(x.name) + '</option>').join('');
+  openModal({
+    title:w ? '编辑工作区与名称系统' : '新建工作区', width:620,
+    body:(w ? '' :
+      '<div class="field"><label>基于已有工作区（可选）</label><select name="sourceWs">' + sourceOptions + '</select>' +
+      '<p class="desc">选择后复制该工作区的领域树、工作项树与需求内容；名称与名称系统仍可修改。</p></div>') +
+      '<div class="field"><label>工作区名称 *</label><input type="text" name="name" value="' + esc(w ? w.name : '') + '"></div>' +
+      '<p class="desc">下列名称仅影响界面文案，不改变内部标识与已保存数据；名称冲突时自动追加数字序号。</p>' + fields + '<div class="form-error"></div>',
+    onSubmit(root){
+      const name = root.querySelector('[name=name]').value.trim();
+      if(!name){ formError(root, '请输入工作区名称'); return false; }
+      if(w && state.workspaces.some(x => x.name === name && x.id !== w.id)){ formError(root, '已存在同名工作区'); return false; }
+      const labels = {};
+      LABEL_FIELDS.forEach(([key]) => {
+        const v = root.querySelector('[name=lb_' + key + ']').value.trim();
+        labels[key] = v || DEFAULT_LABELS[key];
+      });
+      if(w){ w.name = name; w.labels = labels; }
+      else{
+        const sel = root.querySelector('[name=sourceWs]');
+        const src = sel && sel.value ? state.workspaces.find(x => x.id === sel.value) : null;
+        const finalName = state.workspaces.some(x => x.name === name) ? uniqueWorkspaceName(name) : name;
+        if(src) cloneWorkspace(src, finalName, labels);
+        else state.workspaces.push({id:uid('ws'), name:finalName, labels});
+      }
+      mutate();
+    }
+  });
+  if(!w){
+    const sel = modalRoot.querySelector('[name=sourceWs]');
+    if(sel) sel.onchange = () => {
+      const src = state.workspaces.find(x => x.id === sel.value);
+      const nameInput = modalRoot.querySelector('[name=name]');
+      if(nameInput) nameInput.value = src ? uniqueWorkspaceName(src.name) : '';
+      LABEL_FIELDS.forEach(([key]) => {
+        const input = modalRoot.querySelector('[name=lb_' + key + ']');
+        if(input) input.value = (src && src.labels && src.labels[key]) || DEFAULT_LABELS[key];
+      });
+      const err = modalRoot.querySelector('.form-error');
+      if(err) err.textContent = '';
+    };
+  }
+}
+function domainModal(existing){
+  const d = existing || null;
+  const sourceOptions = '<option value="">空白新建</option>' + workspaceDomains().map(x =>
+    '<option value="' + esc(x.id) + '">' + esc(x.name) + '</option>').join('');
+  openModal({
+    title:(d ? '编辑' : '新建') + label('domainL1'), width:580,
+    body:(d ? '' :
+      '<div class="field"><label>基于' + esc(label('domainL1')) + '（可选）</label><select name="sourceDomain">' + sourceOptions + '</select>' +
+      '<p class="desc">选择后复制其全部' + esc(label('domainL2')) + '、' + esc(label('workItem')) + '与需求内容；名称、说明与' + esc(label('dimensionGroup')) + '关联可继续修改。</p></div>') +
+      '<div class="field"><label>名称 *</label><input type="text" name="name" value="' + esc(d ? d.name : '') + '"></div>' +
+      '<div class="field"><label>说明</label><textarea name="description">' + esc(d ? d.description : '') + '</textarea></div>' +
+      '<div class="field"><label>关联' + esc(label('dimensionGroup')) + '（可多选）</label>' + groupCheckboxes(d ? d.dimensionGroupIds : []) + '</div>' +
+      '<div class="form-error"></div>',
+    onSubmit(root){
+      const name = root.querySelector('[name=name]').value.trim();
+      if(!name){ formError(root, '请输入名称'); return false; }
+      const sel = root.querySelector('[name=sourceDomain]');
+      const src = d || !sel || !sel.value ? null : state.domains.find(x => x.id === sel.value);
+      if(!src && workspaceDomains().some(x => x.name === name && (!d || x.id !== d.id))){ formError(root, '当前工作区下已存在同名' + label('domainL1')); return false; }
+      const gids = Array.from(root.querySelectorAll('[name=grp]:checked')).map(x => x.value);
+      const desc = root.querySelector('[name=description]').value.trim();
+      if(d){ d.name = name; d.description = desc; d.dimensionGroupIds = gids; }
+      else if(src){
+        const nd = createDomainClone(src, workspaceDomains().some(x => x.name === name) ? uniqueDomainName(name) : name);
+        nd.description = desc; nd.dimensionGroupIds = gids;
+        ui.domainId = nd.id; ui.subdomainId = nd.subdomains[0] ? nd.subdomains[0].id : null;
+      }
+      else{
+        const nd = {id:uid('dom'), workspaceId:state.activeWorkspaceId, name, description:desc, dimensionGroupIds:gids, subdomains:[]};
+        state.domains.push(nd); ui.domainId = nd.id; ui.subdomainId = null;
+      }
+      mutate();
+    }
+  });
+  if(!d){
+    const sel = modalRoot.querySelector('[name=sourceDomain]');
+    if(sel) sel.onchange = () => {
+      const src = state.domains.find(x => x.id === sel.value);
+      const nameInput = modalRoot.querySelector('[name=name]');
+      if(nameInput) nameInput.value = src ? uniqueDomainName(src.name) : '';
+      const descInput = modalRoot.querySelector('[name=description]');
+      if(descInput) descInput.value = src ? src.description : '';
+      modalRoot.querySelectorAll('[name=grp]').forEach(cb => { cb.checked = !!src && src.dimensionGroupIds.indexOf(cb.value) >= 0; });
+      const err = modalRoot.querySelector('.form-error');
+      if(err) err.textContent = '';
+    };
+  }
+}
+function subdomainModal(existing, targetDomain){
+  const d = targetDomain || currentDomain();
+  if(!d) return;
+  const s = existing || null;
+  openModal({
+    title:(s ? '编辑' : '新建') + label('domainL2'),
+    body:'<div class="field"><label>名称 *</label><input type="text" name="name" value="' + esc(s ? s.name : '') + '"></div>' +
+      '<div class="field"><label>说明</label><textarea name="description">' + esc(s ? s.description : '') + '</textarea></div><div class="form-error"></div>',
+    onSubmit(root){
+      const name = root.querySelector('[name=name]').value.trim();
+      if(!name){ formError(root, '请输入名称'); return false; }
+      if(d.subdomains.some(x => x.name === name && (!s || x.id !== s.id))){ formError(root, '该' + label('domainL1') + '下已存在同名' + label('domainL2')); return false; }
+      if(s){ s.name = name; s.description = root.querySelector('[name=description]').value.trim(); }
+      else{
+        const ns = {id:uid('sd'), name, description:root.querySelector('[name=description]').value.trim(), workItems:[]};
+        d.subdomains.push(ns); ui.subdomainId = ns.id; ui.configSubdomainId = ns.id;
+      }
+      mutate();
+    }
+  });
+}
+function workItemModal(existing, targetDomain, targetSub, parentItem){
+  const d = targetDomain || currentDomain();
+  const s = targetSub || currentSubdomain();
+  if(!d || !s) return;
+  const it = existing || null;
+  const parent = parentItem || null;
+  const body = it
+    ? '<div class="field"><label>名称 *</label><input type="text" name="name" value="' + esc(it.name) + '"></div>' +
+      '<div class="field"><label>说明</label><textarea name="description">' + esc(it.description) + '</textarea></div>'
+    : '<div class="field"><label>名称 *（每行一个，可直接从 Excel 粘贴一列）</label><textarea name="names" style="min-height:150px"></textarea></div>' +
+      '<div class="field"><label>统一说明（可选）</label><input type="text" name="description"></div>';
+  openModal({
+    title:it ? '编辑' + label('workItem') : (parent ? '为「' + parent.name + '」添加子' + label('workItem') : '添加' + label('workItem')),
+    body:body + '<div class="form-error"></div>',
+    onSubmit(root){
+      if(it){
+        const name = root.querySelector('[name=name]').value.trim();
+        if(!name){ formError(root, '请输入名称'); return false; }
+        const entry = findWorkItemEntry(s, it.id);
+        if(entry && entry.list.some(x => x.name === name && x.id !== it.id)){ formError(root, '同级下已存在同名' + label('workItem')); return false; }
+        it.name = name; it.description = root.querySelector('[name=description]').value.trim();
+      }else{
+        const raw = root.querySelector('[name=names]').value;
+        const description = root.querySelector('[name=description]').value.trim();
+        const names = raw.split(/\r?\n|\t|[,，;；]/).map(x => x.trim()).filter(Boolean);
+        const target = parent ? parent.children : s.workItems;
+        const seen = {}, valid = [];
+        names.forEach(n => { if(!seen[n] && !target.some(x => x.name === n)){ seen[n] = 1; valid.push(n); } });
+        if(!valid.length){ formError(root, '没有可添加的' + label('workItem') + '，请检查名称是否为空或重复'); return false; }
+        valid.forEach(n => target.push({id:uid('wi'), name:n, description, children:[]}));
+      }
+      ui.configDomainId = d.id; ui.configSubdomainId = s.id;
+      mutate();
+    }
+  });
+}
+function dimensionModal(existing, level, parentId){
+  const d = existing || null;
+  const lv = d ? d.level : (level === 2 ? 2 : 1);
+  const pid = d ? d.parentId : (lv === 2 ? parentId : null);
+  openModal({
+    title:(d ? '编辑' : '新建') + (lv === 2 ? label('dimensionL2') : label('dimensionL1')),
+    body:'<div class="field"><label>名称 *</label><input type="text" name="name" value="' + esc(d ? d.name : '') + '"></div>' +
+      '<div class="field"><label>说明</label><textarea name="description">' + esc(d ? d.description : '') + '</textarea></div><div class="form-error"></div>',
+    onSubmit(root){
+      const name = root.querySelector('[name=name]').value.trim();
+      if(!name){ formError(root, '请输入名称'); return false; }
+      const peers = state.dimensions.filter(x => x.level === lv && (lv === 1 || x.parentId === pid));
+      if(peers.some(x => x.name === name && (!d || x.id !== d.id))){ formError(root, '同级下已存在同名' + label('dimension')); return false; }
+      if(d){ d.name = name; d.description = root.querySelector('[name=description]').value.trim(); }
+      else state.dimensions.push({id:uid('dim'), name, description:root.querySelector('[name=description]').value.trim(), level:lv, parentId:pid});
+      mutate();
+    }
+  });
+}
+function dimensionGroupModal(existing){
+  const g = existing || null;
+  openModal({
+    title:(g ? '编辑' : '新建') + label('dimensionGroup'), width:600,
+    body:'<div class="field"><label>名称 *</label><input type="text" name="name" value="' + esc(g ? g.name : '') + '"></div>' +
+      '<div class="field"><label>说明</label><textarea name="description">' + esc(g ? g.description : '') + '</textarea></div>' +
+      '<div class="field"><label>包含维度（勾选一级时自动包含其全部' + esc(label('dimensionL2')) + '）</label>' + dimensionCheckboxes(g ? g.dimensionIds : []) + '</div>' +
+      '<div class="form-error"></div>',
+    onSubmit(root){
+      const name = root.querySelector('[name=name]').value.trim();
+      if(!name){ formError(root, '请输入名称'); return false; }
+      if(state.dimensionGroups.some(x => x.name === name && (!g || x.id !== g.id))){ formError(root, '已存在同名' + label('dimensionGroup')); return false; }
+      const ids = Array.from(root.querySelectorAll('[name=dim]:checked')).map(x => x.value);
+      if(g){ g.name = name; g.description = root.querySelector('[name=description]').value.trim(); g.dimensionIds = ids; }
+      else state.dimensionGroups.push({id:uid('dg'), name, description:root.querySelector('[name=description]').value.trim(), dimensionIds:ids});
+      mutate();
+    }
+  });
+}
+
+/* ---------- 渲染：设置页 ---------- */
+const SETTINGS_SECTIONS = [
+  ['workspaces','workspace'], ['domains','domainL1'], ['subdomains','domainL2'], ['workItems','workItem'],
+  ['dimensions','dimension'], ['dimensionGroups','dimensionGroup'], ['association',null]
+];
+function sectionName(entry){
+  if(entry[0] === 'workspaces') return '工作区配置';
+  if(entry[0] === 'association') return '关联总览';
+  return label(entry[1]) + '管理';
+}
+function renderSettings(){
+  if(!workspaceDomains().some(d => d.id === ui.configDomainId)){
+    const ds = workspaceDomains();
+    ui.configDomainId = ds[0] ? ds[0].id : null;
+    ui.configSubdomainId = ds[0] && ds[0].subdomains[0] ? ds[0].subdomains[0].id : null;
+  }
+  const nav = SETTINGS_SECTIONS.map(s =>
+    '<button class="snav-item' + (ui.settingsSection === s[0] ? ' active' : '') + '" data-act="switchSection" data-id="' + s[0] + '">' + esc(sectionName(s)) + '</button>').join('');
+  main.innerHTML = '<div class="view settings-view"><div class="settings">' +
+    '<aside class="settings-nav">' + nav + '</aside><div class="settings-content" id="settingsContent"></div></div></div>';
+  renderSettingsSection();
+}
+function renderSettingsSection(){
+  const box = document.getElementById('settingsContent');
+  if(!box) return;
+  switch(ui.settingsSection){
+    case 'workspaces': box.innerHTML = renderWorkspaceSection(); break;
+    case 'domains': box.innerHTML = renderDomainSection(); break;
+    case 'subdomains': box.innerHTML = renderSubdomainSection(); break;
+    case 'workItems': box.innerHTML = renderWorkItemSection(); break;
+    case 'dimensions': box.innerHTML = renderDimensionSection(); break;
+    case 'dimensionGroups': box.innerHTML = renderDimensionGroupSection(); break;
+    case 'association': box.innerHTML = renderAssociationSection(); break;
+    default: box.innerHTML = renderWorkspaceSection();
+  }
+}
+function renderWorkspaceSection(){
+  const ws = currentWorkspace();
+  const list = state.workspaces.map(w =>
+    '<div class="list-item"><div class="li-main"><strong>' + esc(w.name) + '</strong>' +
+    (w.id === (ws && ws.id) ? '<span class="tag">当前</span>' : '') +
+    '<p>' + LABEL_FIELDS.slice(1, 5).map(([k]) => esc(w.labels[k])).join(' · ') + '</p></div>' +
+    '<div class="li-actions">' +
+    '<button class="btn ghost small" data-act="activateWorkspace" data-id="' + esc(w.id) + '">设为当前</button>' +
+    '<button class="btn ghost small" data-act="editWorkspace" data-id="' + esc(w.id) + '">编辑名称系统</button>' +
+    '<button class="btn ghost small danger" data-act="delWorkspace" data-id="' + esc(w.id) + '">删除</button>' +
+    '</div></div>').join('');
+  return '<div class="cfg-card card"><div class="cfg-head"><h2>工作区配置</h2><span class="spacer"></span>' +
+    '<button class="btn small" data-act="newWorkspace">+ 新建工作区</button></div>' +
+    '<p class="desc">工作区之间的' + esc(label('domainL1')) + '树、' + esc(label('workItem')) + '树与' + esc(label('content')) + '相互隔离；' + esc(label('dimension')) + '全局共享。每个工作区可独立配置概念显示名称。</p>' +
+    '<div class="list">' + list + '</div></div>';
+}
+function renderDomainSection(){
+  const ds = workspaceDomains();
+  const list = ds.length
+    ? '<div class="list">' + ds.map(d =>
+        '<div class="list-item"><div class="li-main"><strong>' + esc(d.name) + '</strong><p>' + esc(d.description || '无说明') +
+        ' · ' + d.subdomains.length + ' 个' + esc(label('domainL2')) + '</p></div><div class="li-actions">' +
+        '<button class="btn ghost small" data-act="editDomain" data-id="' + esc(d.id) + '">编辑</button>' +
+        '<button class="btn ghost small" data-act="copyDomain" data-id="' + esc(d.id) + '">复制</button>' +
+        '<button class="btn ghost small" data-act="openDomain" data-id="' + esc(d.id) + '">工作台打开</button>' +
+        '<button class="btn ghost small danger" data-act="delDomain" data-id="' + esc(d.id) + '">删除</button>' +
+        '</div></div>').join('') + '</div>'
+    : '<div class="empty" style="height:120px"><div>当前工作区尚无' + esc(label('domainL1')) + '</div></div>';
+  return '<div class="cfg-card card"><div class="cfg-head"><h2>' + esc(label('domainL1')) + '管理</h2><span class="spacer"></span>' +
+    '<button class="btn small" data-act="newDomain">+ 新建' + esc(label('domainL1')) + '</button></div>' +
+    '<p class="desc">' + esc(label('domainL1')) + '为' + esc(label('domainL2')) + '的容器，按工作区独立维护。</p>' + list + '</div>';
+}
+function renderSubdomainSection(){
+  const ds = workspaceDomains();
+  const options = ds.map(d => '<option value="' + esc(d.id) + '"' + (configDomain() && d.id === configDomain().id ? ' selected' : '') + '>' + esc(d.name) + '</option>').join('');
+  const d = configDomain();
+  const list = d && d.subdomains.length
+    ? '<div class="list">' + d.subdomains.map(s =>
+        '<div class="list-item"><div class="li-main"><strong>' + esc(s.name) + '</strong><p>' + esc(s.description || '无说明') +
+        ' · ' + buildWorkItemRows(s, {ignoreCollapse:true}).length + ' 个' + esc(label('workItem')) + '</p></div><div class="li-actions">' +
+        '<button class="btn ghost small" data-act="editSubdomain" data-d="' + esc(d.id) + '" data-id="' + esc(s.id) + '">重命名</button>' +
+        '<button class="btn ghost small" data-act="openSubdomain" data-d="' + esc(d.id) + '" data-id="' + esc(s.id) + '">工作台打开</button>' +
+        '<button class="btn ghost small danger" data-act="delSubdomain" data-d="' + esc(d.id) + '" data-id="' + esc(s.id) + '">删除</button>' +
+        '</div></div>').join('') + '</div>'
+    : '<div class="empty" style="height:120px"><div>' + (d ? '该' + esc(label('domainL1')) + '尚无' + esc(label('domainL2')) : '请先创建' + esc(label('domainL1'))) + '</div></div>';
+  return '<div class="cfg-card card"><div class="cfg-head"><h2>' + esc(label('domainL2')) + '管理</h2><span class="spacer"></span>' +
+    '<button class="btn small" data-act="newSubdomain"' + (d ? '' : ' disabled') + '>+ 新建' + esc(label('domainL2')) + '</button></div>' +
+    '<div class="trow" style="margin-bottom:12px"><label>所属' + esc(label('domainL1')) + '</label><select id="configDomainSelect">' + options + '</select></div>' + list + '</div>';
+}
+function renderWorkItemSection(){
+  const ds = workspaceDomains();
+  const d = configDomain(), s = configSubdomain();
+  const domainOptions = ds.map(x => '<option value="' + esc(x.id) + '"' + (d && x.id === d.id ? ' selected' : '') + '>' + esc(x.name) + '</option>').join('');
+  const subOptions = d ? d.subdomains.map(x => '<option value="' + esc(x.id) + '"' + (s && x.id === s.id ? ' selected' : '') + '>' + esc(x.name) + '</option>').join('') : '';
+  const rows = s ? buildWorkItemRows(s, {ignoreCollapse:true}) : [];
+  const list = rows.length
+    ? '<div class="list">' + rows.map(r => {
+        const descendants = descendantIds(r.node).length - 1;
+        return '<div class="list-item" style="padding-left:' + (10 + r.depth * 18) + 'px"><div class="li-main"><strong>' +
+          esc(r.path.join('.')) + ' ' + esc(r.node.name) + '</strong>' +
+          (descendants ? '<span class="chip" style="margin-left:4px">' + descendants + ' 个子项</span>' : '') +
+          '<p>' + esc(r.node.description || '无说明') + '</p></div><div class="li-actions">' +
+          '<button class="btn ghost small" data-act="newChildWorkItem" data-d="' + esc(d.id) + '" data-s="' + esc(s.id) + '" data-id="' + esc(r.node.id) + '">+ 子' + esc(label('workItem')) + '</button>' +
+          '<button class="btn ghost small" data-act="editWorkItem" data-d="' + esc(d.id) + '" data-s="' + esc(s.id) + '" data-id="' + esc(r.node.id) + '">编辑</button>' +
+          '<button class="btn ghost small danger" data-act="delWorkItem" data-d="' + esc(d.id) + '" data-s="' + esc(s.id) + '" data-id="' + esc(r.node.id) + '">删除</button>' +
+          '</div></div>';
+      }).join('') + '</div>'
+    : '<div class="empty" style="height:120px"><div>' + (s ? '该' + esc(label('domainL2')) + '尚无' + esc(label('workItem')) : '请先选择' + esc(label('domainL1')) + '与' + esc(label('domainL2'))) + '</div></div>';
+  return '<div class="cfg-card card"><div class="cfg-head"><h2>' + esc(label('workItem')) + '管理</h2><span class="spacer"></span>' +
+    '<button class="btn small" data-act="newWorkItem"' + (s ? '' : ' disabled') + '>+ 新建顶层' + esc(label('workItem')) + '</button></div>' +
+    '<p class="desc">' + esc(label('workItem')) + '为矩阵的行，支持多层子项；删除父项会连同全部子项及其' + esc(label('content')) + '一并删除。</p>' +
+    '<div class="trow" style="margin-bottom:12px"><label>所属' + esc(label('domainL1')) + '</label><select id="configDomainSelect">' + domainOptions + '</select>' +
+    '<label>所属' + esc(label('domainL2')) + '</label><select id="configSubdomainSelect"' + (d ? '' : ' disabled') + '>' + subOptions + '</select></div>' + list + '</div>';
+}
+function renderDimensionSection(){
+  const list = state.dimensions.filter(x => x.level === 1).map(d => {
+    const kids = state.dimensions.filter(x => x.level === 2 && x.parentId === d.id);
+    return '<div class="dim-group"><div class="list-item"><div class="li-main"><strong>' + esc(d.name) + '</strong>' +
+      '<span class="tag gray">' + esc(label('dimensionL1')) + '</span><p>' + esc(d.description || '无说明') + '</p></div>' +
+      '<div class="li-actions"><button class="btn ghost small" data-act="newDimensionL2" data-id="' + esc(d.id) + '">+ ' + esc(label('dimensionL2')) + '</button>' +
+      '<button class="btn ghost small" data-act="editDimension" data-id="' + esc(d.id) + '">编辑</button>' +
+      '<button class="btn ghost small danger" data-act="delDimension" data-id="' + esc(d.id) + '">删除</button></div></div>' +
+      (kids.length ? '<div class="dim-children">' + kids.map(k =>
+        '<div class="list-item"><div class="li-main"><strong>' + esc(k.name) + '</strong><span class="tag gray">' + esc(label('dimensionL2')) + '</span><p>' + esc(k.description || '无说明') + '</p></div>' +
+        '<div class="li-actions"><button class="btn ghost small" data-act="editDimension" data-id="' + esc(k.id) + '">编辑</button>' +
+        '<button class="btn ghost small danger" data-act="delDimension" data-id="' + esc(k.id) + '">删除</button></div></div>').join('') + '</div>' : '') +
+      '</div>';
+  }).join('');
+  return '<div class="cfg-card card"><div class="cfg-head"><h2>' + esc(label('dimension')) + '库</h2><span class="spacer"></span>' +
+    '<button class="btn ghost small" data-act="batchDimension">批量导入</button>' +
+    '<button class="btn small" data-act="newDimensionL1">+ 新建' + esc(label('dimensionL1')) + '</button></div>' +
+    '<p class="desc">' + esc(label('dimension')) + '为全局共享资产。' + esc(label('dimensionL1')) + '仅作分组；没有' + esc(label('dimensionL2')) + '时，矩阵自动以同名列呈现。</p>' +
+    (list || '<div class="empty" style="height:120px"><div>' + esc(label('dimension')) + '库为空</div></div>') + '</div>';
+}
+function renderDimensionGroupSection(){
+  const list = state.dimensionGroups.length
+    ? state.dimensionGroups.map(g => {
+        const chips = g.dimensionIds.map(id => { const d = state.dimensions.find(x => x.id === id); return d ? '<span class="chip">' + esc(d.name) + '</span>' : ''; }).join('');
+        return '<div class="tpl-card"><div class="tpl-head"><strong>' + esc(g.name) + '</strong><span>' + esc(g.description) + '</span>' +
+          '<button class="btn ghost small" data-act="editDimensionGroup" data-id="' + esc(g.id) + '">编辑</button>' +
+          '<button class="btn ghost small danger" data-act="delDimensionGroup" data-id="' + esc(g.id) + '">删除</button></div>' +
+          '<div class="chips">' + (chips || '<span class="chip">未选择维度</span>') + '</div></div>';
+      }).join('')
+    : '<div class="empty" style="height:120px"><div>尚无' + esc(label('dimensionGroup')) + '</div></div>';
+  return '<div class="cfg-card card"><div class="cfg-head"><h2>' + esc(label('dimensionGroup')) + '</h2><span class="spacer"></span>' +
+    '<button class="btn small" data-act="newDimensionGroup">+ 新建' + esc(label('dimensionGroup')) + '</button></div>' +
+    '<p class="desc">' + esc(label('dimensionGroup')) + '定义一组维度；一个' + esc(label('domainL1')) + '可关联多个' + esc(label('dimensionGroup')) + '，有效列为其并集。</p>' + list + '</div>';
+}
+function renderAssociationSection(){
+  const rows = workspaceDomains().map(d => {
+    const cols = effectiveColumns(d);
+    return '<tr><td>' + esc(d.name) + '</td><td>' +
+      (d.dimensionGroupIds.map(id => { const g = state.dimensionGroups.find(x => x.id === id); return g ? '<span class="tag">' + esc(g.name) + '</span>' : ''; }).join('') || '<span class="tag gray">未关联</span>') +
+      '</td><td>' + cols.length + '</td><td><button class="btn ghost small" data-act="editAssociation" data-id="' + esc(d.id) + '">编辑关联</button></td></tr>';
+  }).join('');
+  return '<div class="cfg-card card"><div class="cfg-head"><h2>关联总览</h2><span class="spacer"></span>' +
+    '<button class="btn ghost small" data-act="resetData">重置为示例数据</button></div>' +
+    '<table class="simple-table"><thead><tr><th style="width:220px">' + esc(label('domainL1')) + '</th><th>已关联' + esc(label('dimensionGroup')) + '</th><th style="width:100px">有效列</th><th style="width:110px">操作</th></tr></thead>' +
+    '<tbody>' + (rows || '<tr><td colspan="4" style="color:#9ca3af">当前工作区尚无' + esc(label('domainL1')) + '</td></tr>') + '</tbody></table></div>';
+}
+
+
+/* ---------- 复制一级领域 ---------- */
+function createDomainClone(src, name){
+  const mapS = {}, mapC = {};
+  const newSubs = src.subdomains.map(s => {
+    const nsid = uid('sd');
+    mapS[s.id] = nsid;
+    return {
+      id:nsid, name:s.name, description:s.description,
+      workItems:s.workItems.map(c => {
+        const nid = uid('wi');
+        mapC[c.id] = nid;
+        return {id:nid, name:c.name, description:c.description || '', children:cloneWorkItems(c.children, mapC)};
+      })
+    };
+  });
+  const clone = {
+    id:uid('dom'), workspaceId:src.workspaceId, name, description:src.description,
+    dimensionGroupIds:src.dimensionGroupIds.slice(), subdomains:newSubs
+  };
+  const ws = src.workspaceId;
+  if(state.cells[ws] && state.cells[ws][src.id]){
+    if(!state.cells[ws][clone.id]) state.cells[ws][clone.id] = {};
+    Object.keys(state.cells[ws][src.id]).forEach(sid => {
+      const nsid = mapS[sid];
+      if(!nsid) return;
+      state.cells[ws][clone.id][nsid] = {};
+      const items = state.cells[ws][src.id][sid];
+      Object.keys(items).forEach(cid => {
+        const ncid = mapC[cid];
+        if(!ncid) return;
+        state.cells[ws][clone.id][nsid][ncid] = Object.assign({}, items[cid]);
+      });
+    });
+  }
+  state.domains.push(clone);
+  return clone;
+}
+function copyDomain(src){
+  if(!src) return;
+  const clone = createDomainClone(src, uniqueDomainName(src.name + '（副本）'));
+  if(src.workspaceId === state.activeWorkspaceId){ ui.domainId = clone.id; ui.subdomainId = clone.subdomains[0] ? clone.subdomains[0].id : null; }
+  mutate();
+}
+
+/* ---------- 事件 ---------- */
+document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => { ui.view = t.dataset.view; render(); }));
+document.getElementById('btnExport').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify(state, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  const d = new Date();
+  a.download = '需求分解设计_' + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + '-' + pad2(d.getHours()) + pad2(d.getMinutes()) + '.json';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  showToast('已导出 JSON 快照');
+});
+document.getElementById('btnImport').addEventListener('click', () => fileInput.click());
+document.getElementById('btnHelp').addEventListener('click', showHelp);
+fileInput.addEventListener('change', async e => {
+  const f = e.target.files && e.target.files[0];
+  if(!f) return;
+  try{
+    const norm = normalize(JSON.parse(await f.text()));
+    if(!norm.domains.length && !norm.dimensions.length && !norm.dimensionGroups.length) throw new Error('文件中未发现有效数据');
+    confirmDialog('导入数据',
+      '将用「' + f.name + '」覆盖当前全部数据（' + norm.workspaces.length + ' 个工作区 / ' + norm.domains.length + ' 个' + label('domainL1') + ' / ' + norm.dimensions.length + ' 个' + label('dimension') + '），是否继续？',
+      () => { state = norm; resetUi(); mutate(); showToast('导入完成'); }, '确认导入');
+  }catch(err){
+    showToast('导入失败：' + err.message, true);
+  }
+  e.target.value = '';
+});
+document.addEventListener('change', e => {
+  if(e.target.id === 'workspaceSelect'){ switchWorkspace(e.target.value); return; }
+});
+main.addEventListener('change', e => {
+  if(e.target.id === 'configDomainSelect'){
+    ui.configDomainId = e.target.value;
+    const d = configDomain();
+    ui.configSubdomainId = d && d.subdomains[0] ? d.subdomains[0].id : null;
+    renderSettingsSection();
+    return;
+  }
+  if(e.target.id === 'configSubdomainSelect'){ ui.configSubdomainId = e.target.value; renderSettingsSection(); }
+});
+main.addEventListener('input', e => {
+  if(e.target.id === 'workItemFilter'){ ui.filter = e.target.value; renderMatrix(); }
+});
+main.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if(!el) return;
+  const act = el.dataset.act, id = el.dataset.id;
+  const d = currentDomain(), s = currentSubdomain();
+  if(act === 'cell'){
+    if(e.target.closest('.cell-editor')) return;
+    if(el.classList.contains('editing')) return;
+    startEdit(el);
+    return;
+  }
+  switch(act){
+    case 'switchDomain': ui.domainId = id; ui.subdomainId = null; ui.filter = ''; ui.activeCell = null; render(); break;
+    case 'switchSubdomain': ui.subdomainId = id; ui.filter = ''; ui.activeCell = null; render(); break;
+    case 'toggleWorkItem': ui.collapsed[id] = !ui.collapsed[id]; ui.activeCell = null; renderMatrix(); break;
+    case 'goSettingsWorkspaces': goSettings('workspaces'); break;
+    case 'goSettingsDomains': goSettings('domains'); break;
+    case 'goSettingsSubdomains': goSettings('subdomains'); break;
+    case 'goSettingsWorkItems': goSettings('workItems'); break;
+    case 'goSettingsAssoc': goSettings('association'); break;
+    case 'switchSection': ui.settingsSection = id; renderSettings(); break;
+
+    case 'newWorkspace': workspaceModal(null); break;
+    case 'editWorkspace': {
+      const w = state.workspaces.find(x => x.id === id);
+      if(w) workspaceModal(w);
+      break;
+    }
+    case 'activateWorkspace': switchWorkspace(id); break;
+    case 'delWorkspace': {
+      if(state.workspaces.length <= 1){ showToast('至少保留一个工作区', true); break; }
+      const w = state.workspaces.find(x => x.id === id);
+      if(!w) break;
+      confirmDialog('删除工作区', '将删除工作区「' + w.name + '」及其全部' + label('domainL1') + '与' + label('content') + '，不可撤销。', () => {
+        state.workspaces = state.workspaces.filter(x => x.id !== id);
+        state.domains = state.domains.filter(x => x.workspaceId !== id);
+        delete state.cells[id];
+        if(state.activeWorkspaceId === id) resetUi();
+        mutate();
+      });
+      break;
+    }
+
+    case 'newDomain': domainModal(null); break;
+    case 'editDomain': {
+      const x = workspaceDomains().find(y => y.id === id);
+      if(x) domainModal(x);
+      break;
+    }
+    case 'openDomain': {
+      ui.domainId = id;
+      const x = workspaceDomains().find(y => y.id === id);
+      ui.subdomainId = x && x.subdomains[0] ? x.subdomains[0].id : null;
+      ui.view = 'workbench'; ui.filter = ''; ui.activeCell = null; render();
+      break;
+    }
+    case 'copyDomain': {
+      const x = workspaceDomains().find(y => y.id === id);
+      if(x) copyDomain(x);
+      break;
+    }
+    case 'delDomain': {
+      const x = workspaceDomains().find(y => y.id === id);
+      if(!x) break;
+      confirmDialog('删除' + label('domainL1'), '将删除「' + x.name + '」及其全部' + label('domainL2') + '、' + label('workItem') + '与' + label('content') + '，不可撤销。', () => {
+        if(state.cells[state.activeWorkspaceId]) delete state.cells[state.activeWorkspaceId][id];
+        state.domains = state.domains.filter(y => y.id !== id);
+        ui.configDomainId = ui.domainId = null; ui.configSubdomainId = ui.subdomainId = null;
+        mutate();
+      });
+      break;
+    }
+
+    case 'newSubdomain': subdomainModal(null, configDomain()); break;
+    case 'editSubdomain': {
+      const tp = state.domains.find(x => x.id === el.dataset.d);
+      const x = tp && tp.subdomains.find(y => y.id === id);
+      if(x) subdomainModal(x, tp);
+      break;
+    }
+    case 'openSubdomain': {
+      const tp = state.domains.find(x => x.id === el.dataset.d);
+      ui.domainId = tp ? tp.id : null; ui.subdomainId = id;
+      ui.view = 'workbench'; ui.filter = ''; ui.activeCell = null; render();
+      break;
+    }
+    case 'delSubdomain': {
+      const tp = state.domains.find(x => x.id === el.dataset.d);
+      const x = tp && tp.subdomains.find(y => y.id === id);
+      if(!tp || !x) break;
+      confirmDialog('删除' + label('domainL2'), '将删除「' + x.name + '」及其全部' + label('workItem') + '与' + label('content') + '，不可撤销。', () => {
+        if(state.cells[state.activeWorkspaceId] && state.cells[state.activeWorkspaceId][tp.id]) delete state.cells[state.activeWorkspaceId][tp.id][id];
+        tp.subdomains = tp.subdomains.filter(y => y.id !== id);
+        ui.configSubdomainId = ui.subdomainId = null;
+        ui.activeCell = null; mutate();
+      });
+      break;
+    }
+
+    case 'newWorkItem': workItemModal(null, null, null, null); break;
+    case 'newChildWorkItem': {
+      const tp = state.domains.find(x => x.id === el.dataset.d);
+      const ts = tp && tp.subdomains.find(x => x.id === el.dataset.s);
+      const parent = ts && findWorkItemEntry(ts, id);
+      if(tp && ts && parent) workItemModal(null, tp, ts, parent.node);
+      break;
+    }
+    case 'editWorkItem': {
+      const tp = state.domains.find(x => x.id === el.dataset.d);
+      const ts = tp && tp.subdomains.find(x => x.id === el.dataset.s);
+      const x = ts && findWorkItemEntry(ts, id);
+      if(x) workItemModal(x.node, tp, ts, null);
+      break;
+    }
+    case 'delWorkItem': {
+      const tp = state.domains.find(x => x.id === el.dataset.d);
+      const ts = tp && tp.subdomains.find(x => x.id === el.dataset.s);
+      const entry = ts && findWorkItemEntry(ts, id);
+      if(!tp || !ts || !entry) break;
+      confirmDialog('删除' + label('workItem'), '将删除「' + entry.node.name + '」及其子项与全部' + label('content') + '，不可撤销。', () => {
+        const ids = descendantIds(entry.node);
+        if(state.cells[state.activeWorkspaceId] && state.cells[state.activeWorkspaceId][tp.id] && state.cells[state.activeWorkspaceId][tp.id][ts.id]){
+          ids.forEach(iid => { delete state.cells[state.activeWorkspaceId][tp.id][ts.id][iid]; });
+        }
+        const pos = entry.list.indexOf(entry.node);
+        if(pos >= 0) entry.list.splice(pos, 1);
+        if(ui.activeCell && ui.activeCell.c === id) ui.activeCell = null;
+        mutate();
+      });
+      break;
+    }
+
+    case 'newDimensionL1': dimensionModal(null, 1, null); break;
+    case 'newDimensionL2': dimensionModal(null, 2, id); break;
+    case 'editDimension': {
+      const x = state.dimensions.find(y => y.id === id);
+      if(x) dimensionModal(x, x.level, x.parentId);
+      break;
+    }
+    case 'delDimension': {
+      const x = state.dimensions.find(y => y.id === id);
+      if(!x) break;
+      const ids = [id].concat(state.dimensions.filter(y => y.parentId === id).map(y => y.id));
+      confirmDialog('删除' + label('dimension'), '将删除「' + x.name + '」及其' + label('dimensionL2') + '，并清除所有工作区中对应的' + label('content') + '，不可撤销。', () => {
+        purgeDimensionIds(ids);
+        state.dimensions = state.dimensions.filter(y => ids.indexOf(y.id) < 0);
+        ui.activeCell = null; mutate();
+      });
+      break;
+    }
+    case 'batchDimension': {
+      openModal({
+        title:'批量导入' + label('dimension'), width:560,
+        body:'<div class="field"><label>每行一个' + esc(label('dimensionL1')) + '名称，可直接从 Excel 粘贴一列</label><textarea name="names" style="min-height:180px"></textarea></div><div class="form-error"></div>',
+        onSubmit(root){
+          const names = root.querySelector('[name=names]').value.split(/\r?\n|\t|[,，;；]/).map(x => x.trim()).filter(Boolean);
+          if(!names.length){ formError(root, '没有可导入的名称'); return false; }
+          names.forEach(n => { if(!state.dimensions.some(d => d.name === n && d.level === 1)) state.dimensions.push({id:uid('dim'), name:n, description:'', level:1, parentId:null}); });
+          mutate();
+        }
+      });
+      break;
+    }
+    case 'newDimensionGroup': dimensionGroupModal(null); break;
+    case 'editDimensionGroup': {
+      const g = state.dimensionGroups.find(x => x.id === id);
+      if(g) dimensionGroupModal(g);
+      break;
+    }
+    case 'delDimensionGroup': {
+      const g = state.dimensionGroups.find(x => x.id === id);
+      if(!g) break;
+      confirmDialog('删除' + label('dimensionGroup'), '将删除「' + g.name + '」并解除所有' + label('domainL1') + '的关联，已填写的' + label('content') + '保留。', () => {
+        state.dimensionGroups = state.dimensionGroups.filter(x => x.id !== id);
+        state.domains.forEach(x => { x.dimensionGroupIds = x.dimensionGroupIds.filter(y => y !== id); });
+        mutate();
+      });
+      break;
+    }
+    case 'editAssociation': domainModal(workspaceDomains().find(x => x.id === id)); break;
+    case 'resetData': confirmDialog('重置数据', '将覆盖当前全部工作区、' + label('domainL1') + '与' + label('content') + '，恢复为示例数据，不可撤销。', () => { state = seedState(); resetUi(); mutate(); }, '确认重置'); break;
+  }
+});
+document.addEventListener('focusout', e => {
+  const ta = e.target && e.target.classList && e.target.classList.contains('cell-editor') ? e.target : null;
+  if(ta) commitEditor(ta);
+});
+document.addEventListener('input', e => {
+  if(e.target && e.target.classList && e.target.classList.contains('cell-editor')) autoSize(e.target);
+});
+document.addEventListener('keydown', e => {
+  const ta = e.target;
+  if(ta && ta.classList && ta.classList.contains('cell-editor')){
+    if(e.key === 'Escape'){ e.preventDefault(); cancelEditor(ta); }
+    else if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); commitEditor(ta); moveActive(1, 0, true); }
+    else if(e.key === 'Tab'){ e.preventDefault(); commitEditor(ta); moveActive(0, e.shiftKey ? -1 : 1, true); }
+    return;
+  }
+  if(!['ArrowDown','ArrowUp','ArrowLeft','ArrowRight','Enter'].includes(e.key)) return;
+  if((e.target && ['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)) || modalRoot.querySelector('.overlay')) return;
+  if(!findActiveTd()) return;
+  e.preventDefault();
+  if(e.key === 'ArrowDown') moveActive(1, 0, false);
+  else if(e.key === 'ArrowUp') moveActive(-1, 0, false);
+  else if(e.key === 'ArrowRight') moveActive(0, 1, false);
+  else if(e.key === 'ArrowLeft') moveActive(0, -1, false);
+  else moveActive(0, 0, true);
+});
+
+/* ---------- 启动 ---------- */
+saveState();
+render();
+</script>
+</body>
+</html>
