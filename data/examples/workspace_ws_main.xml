@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<workspaceData id="ws_main">
+  <domains>
+    <domain id="dom_gw">
+      <name>智能边缘网关</name>
+      <description>面向工业现场的数据采集与边缘计算网关</description>
+      <dimensionGroupIds>
+        <id>dg_hw</id>
+        <id>dg_common</id>
+      </dimensionGroupIds>
+      <subdomains>
+        <subdomain id="sd_gw_hw">
+          <name>硬件平台</name>
+          <description>主控、供电与通信硬件</description>
+          <workItems>
+            <workItem id="wi_gw_power"><name>电源模块</name><description>宽压输入与多路输出</description><children><workItem id="wi_gw_power_ac"><name>AC-DC 转换</name><description>交流输入整流与 PFC</description></workItem><workItem id="wi_gw_power_dc"><name>DC-DC 分配</name><description>多路稳压输出</description></workItem><workItem id="wi_gw_power_prot"><name>保护电路</name><description>过压、过流与反接保护</description></workItem></children></workItem>
+            <workItem id="wi_gw_mcu"><name>主控 MCU</name><description>边缘计算主控</description></workItem>
+            <workItem id="wi_gw_mem"><name>内存与存储</name><description>运行内存与掉电存储</description></workItem>
+            <workItem id="wi_gw_comm"><name>通信模组</name><description>4G / Wi-Fi 通信</description><children><workItem id="wi_gw_comm_4g"><name>4G 模组</name><description>蜂窝数据链路</description></workItem><workItem id="wi_gw_comm_wifi"><name>Wi-Fi 模组</name><description>本地无线接入</description></workItem></children></workItem>
+            <workItem id="wi_gw_sensor"><name>传感器接口</name><description>数字量与模拟量采集</description></workItem>
+            <workItem id="wi_gw_clk"><name>时钟与复位</name><description>RTC 与系统复位</description></workItem>
+            <workItem id="wi_gw_pcb"><name>PCB 与结构</name><description>板卡与外壳结构</description></workItem>
+            <workItem id="wi_gw_thermal"><name>散热模块</name><description>被动散热设计</description></workItem>
+          </workItems>
+        </subdomain>
+        <subdomain id="sd_gw_sw">
+          <name>嵌入式软件</name>
+          <description>设备端固件与协议栈</description>
+          <workItems>
+            <workItem id="wi_gw_boot"><name>启动引导</name><description>Bootloader</description></workItem>
+            <workItem id="wi_gw_drv"><name>设备驱动</name><description>外设驱动抽象层</description></workItem>
+            <workItem id="wi_gw_stack"><name>协议栈</name><description>上行与下行通信协议</description><children><workItem id="wi_gw_stack_mqtt"><name>MQTT 客户端</name><description>上行消息发布与订阅</description></workItem><workItem id="wi_gw_stack_modbus"><name>Modbus 适配</name><description>现场设备协议转换</description></workItem></children></workItem>
+            <workItem id="wi_gw_collect"><name>数据采集</name><description>轮询与事件采集</description></workItem>
+            <workItem id="wi_gw_cache"><name>本地缓存</name><description>断点续传与离线缓存</description></workItem>
+            <workItem id="wi_gw_ota"><name>远程升级</name><description>差分升级与回滚</description></workItem>
+            <workItem id="wi_gw_log"><name>日志系统</name><description>运行日志与故障记录</description></workItem>
+            <workItem id="wi_gw_auth"><name>安全认证</name><description>设备证书与密钥管理</description></workItem>
+          </workItems>
+        </subdomain>
+        <subdomain id="sd_gw_cloud">
+          <name>云端服务</name>
+          <description>接入、存储与运维平台</description>
+          <workItems>
+            <workItem id="wi_gw_access"><name>接入网关</name><description>设备连接与鉴权</description></workItem>
+            <workItem id="wi_gw_bus"><name>消息总线</name><description>消息路由与分发</description></workItem>
+            <workItem id="wi_gw_db"><name>数据存储</name><description>时序数据与配置数据</description></workItem>
+            <workItem id="wi_gw_rule"><name>规则引擎</name><description>边缘与云端规则</description></workItem>
+            <workItem id="wi_gw_alarm"><name>监控告警</name><description>指标采集与告警</description></workItem>
+            <workItem id="wi_gw_ops"><name>运维后台</name><description>设备管理与配置下发</description></workItem>
+          </workItems>
+        </subdomain>
+      </subdomains>
+    </domain>
+    <domain id="dom_car">
+      <name>车载信息终端</name>
+      <description>面向前装市场的车载娱乐与通信终端</description>
+      <dimensionGroupIds>
+        <id>dg_sw</id>
+      </dimensionGroupIds>
+      <subdomains>
+        <subdomain id="sd_car_ui">
+          <name>显示交互</name>
+          <description>屏幕渲染与人机交互</description>
+          <workItems>
+            <workItem id="wi_car_render"><name>主屏渲染</name><description>图形界面渲染</description></workItem>
+            <workItem id="wi_car_hmi"><name>HMI 状态机</name><description>界面状态与导航</description></workItem>
+            <workItem id="wi_car_voice"><name>语音交互</name><description>唤醒与语义解析</description></workItem>
+            <workItem id="wi_car_key"><name>按键输入</name><description>物理按键与触摸</description></workItem>
+            <workItem id="wi_car_theme"><name>主题资源</name><description>皮肤与多语言资源</description></workItem>
+          </workItems>
+        </subdomain>
+        <subdomain id="sd_car_loc">
+          <name>定位与通信</name>
+          <description>定位、蜂窝与短距通信</description>
+          <workItems>
+            <workItem id="wi_car_gnss"><name>GNSS 定位</name><description>多模卫星定位</description></workItem>
+            <workItem id="wi_car_4g"><name>4G 通信</name><description>蜂窝数据连接</description></workItem>
+            <workItem id="wi_car_wifi"><name>Wi-Fi / 蓝牙</name><description>短距无线连接</description></workItem>
+            <workItem id="wi_car_antenna"><name>天线管理</name><description>天线切换与检测</description></workItem>
+            <workItem id="wi_car_roam"><name>漫游切换</name><description>网络选择与重连</description></workItem>
+          </workItems>
+        </subdomain>
+        <subdomain id="sd_car_pwr">
+          <name>电源管理</name>
+          <description>整车供电与低功耗策略</description>
+          <workItems>
+            <workItem id="wi_car_sleep"><name>休眠唤醒</name><description>低功耗状态机</description></workItem>
+            <workItem id="wi_car_batt"><name>电池监测</name><description>电压与电量检测</description></workItem>
+            <workItem id="wi_car_load"><name>负载配电</name><description>多路电源输出</description></workItem>
+            <workItem id="wi_car_protect"><name>故障保护</name><description>过压、过流与反接保护</description></workItem>
+          </workItems>
+        </subdomain>
+      </subdomains>
+    </domain>
+  </domains>
+  <cells>
+    <cell domainId="dom_gw" subdomainId="sd_gw_hw" workItemId="wi_gw_power" dimensionId="dim_perf">输入电压 9–36V DC；满载效率 ≥ 90%；输出纹波 ≤ 100mV。</cell>
+    <cell domainId="dom_gw" subdomainId="sd_gw_hw" workItemId="wi_gw_power" dimensionId="dim_sec_data">支持反接、过压、过流保护；异常时切断输出并上报故障码。</cell>
+    <cell domainId="dom_gw" subdomainId="sd_gw_hw" workItemId="wi_gw_power" dimensionId="dim_env">工作温度 -40℃ ~ +70℃；满足 GB/T 17626 浪涌要求。</cell>
+    <cell domainId="dom_gw" subdomainId="sd_gw_hw" workItemId="wi_gw_power" dimensionId="dim_cost">BOM 成本目标 ≤ 45 元，宽压器件支持多来源替代。</cell>
+    <cell domainId="dom_gw" subdomainId="sd_gw_hw" workItemId="wi_gw_power_ac" dimensionId="dim_perf">输入 85–264V AC，功率因数 ≥ 0.95，转换效率 ≥ 92%。</cell>
+    <cell domainId="dom_gw" subdomainId="sd_gw_hw" workItemId="wi_gw_comm_4g" dimensionId="dim_if_proto">支持 4G Cat.1，上行 MQTT over TLS 1.2。</cell>
+    <cell domainId="dom_gw" subdomainId="sd_gw_hw" workItemId="wi_gw_mcu" dimensionId="dim_func">完成协议解析、数据缓存与边缘规则计算，支持容器化应用部署。</cell>
+    <cell domainId="dom_gw" subdomainId="sd_gw_hw" workItemId="wi_gw_mcu" dimensionId="dim_perf">启动到业务可用 ≤ 3s；持续 CPU 占用 ≤ 60%。</cell>
+    <cell domainId="dom_gw" subdomainId="sd_gw_hw" workItemId="wi_gw_comm" dimensionId="dim_if_proto">支持 4G Cat.1 与 Wi-Fi 802.11 b/g/n；上行 MQTT over TLS 1.2。</cell>
+    <cell domainId="dom_gw" subdomainId="sd_gw_hw" workItemId="wi_gw_thermal" dimensionId="dim_env">自然冷却条件下外壳温升 ≤ 25℃。</cell>
+    <cell domainId="dom_gw" subdomainId="sd_gw_sw" workItemId="wi_gw_stack" dimensionId="dim_if_proto">上行 MQTT 3.1.1，下行 JSON 指令；心跳 60s，断线重连退避 1–30s。</cell>
+    <cell domainId="dom_gw" subdomainId="sd_gw_sw" workItemId="wi_gw_ota" dimensionId="dim_maint">支持差分升级与断点续传；升级失败自动回滚至上一版本。</cell>
+    <cell domainId="dom_gw" subdomainId="sd_gw_sw" workItemId="wi_gw_auth" dimensionId="dim_sec_auth">设备证书双向认证；密钥存储于安全芯片，禁止明文导出。</cell>
+    <cell domainId="dom_gw" subdomainId="sd_gw_cloud" workItemId="wi_gw_db" dimensionId="dim_data">时序数据保留 180 天，冷热分层；写入 P99 ≤ 200ms。</cell>
+    <cell domainId="dom_car" subdomainId="sd_car_ui" workItemId="wi_car_render" dimensionId="dim_perf">首帧渲染 ≤ 500ms；页面切换动画稳定 60fps。</cell>
+    <cell domainId="dom_car" subdomainId="sd_car_ui" workItemId="wi_car_voice" dimensionId="dim_func">支持离线唤醒词与在线语义解析，唤醒率 ≥ 95%。</cell>
+    <cell domainId="dom_car" subdomainId="sd_car_loc" workItemId="wi_car_gnss" dimensionId="dim_func">冷启动定位时间 ≤ 35s，开阔环境水平精度 ≤ 5m。</cell>
+    <cell domainId="dom_car" subdomainId="sd_car_pwr" workItemId="wi_car_sleep" dimensionId="dim_power">休眠电流 ≤ 2mA；ACC OFF 后 30s 进入低功耗模式。</cell>
+  </cells>
+</workspaceData>

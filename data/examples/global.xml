@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<conceptMatrix version="2" kind="global">
+  <activeWorkspaceId>ws_main</activeWorkspaceId>
+  <workspaces>
+    <workspace id="ws_main" name="默认工作区">
+      <labels>
+        <label key="workspace">工作区</label>
+        <label key="domainL1">一级领域</label>
+        <label key="domainL2">二级领域</label>
+        <label key="workItem">工作项</label>
+        <label key="dimensionGroup">维度组</label>
+        <label key="dimension">全局维度</label>
+        <label key="dimensionL1">一级维度</label>
+        <label key="dimensionL2">二级维度</label>
+        <label key="content">需求内容</label>
+      </labels>
+    </workspace>
+    <workspace id="ws_rd" name="研发工作区">
+      <labels>
+        <label key="workspace">工作区</label>
+        <label key="domainL1">产品线</label>
+        <label key="domainL2">模块</label>
+        <label key="workItem">功能点</label>
+        <label key="dimensionGroup">维度集</label>
+        <label key="dimension">全局维度</label>
+        <label key="dimensionL1">维度大类</label>
+        <label key="dimensionL2">维度细项</label>
+        <label key="content">设计要求</label>
+      </labels>
+    </workspace>
+  </workspaces>
+  <dimensions>
+    <dimension id="dim_func" level="1" parentId=""><name>功能需求</name><description>系统应提供的功能、输入与输出行为</description></dimension>
+    <dimension id="dim_perf" level="1" parentId=""><name>性能指标</name><description>吞吐、时延、资源占用等量化指标</description></dimension>
+    <dimension id="dim_if" level="1" parentId=""><name>接口与协议</name><description>对外接口、协议、数据格式与时序</description></dimension>
+    <dimension id="dim_if_proto" level="2" parentId="dim_if"><name>协议与时序</name><description>握手、心跳、重连与时序约束</description></dimension>
+    <dimension id="dim_if_data" level="2" parentId="dim_if"><name>数据格式</name><description>报文结构、编码与字段定义</description></dimension>
+    <dimension id="dim_data" level="1" parentId=""><name>数据与存储</name><description>数据模型、持久化、容量与一致性</description></dimension>
+    <dimension id="dim_sec" level="1" parentId=""><name>安全性</name><description>身份认证、访问控制、加密与审计</description></dimension>
+    <dimension id="dim_sec_auth" level="2" parentId="dim_sec"><name>身份认证</name><description>主体识别、凭证与授权</description></dimension>
+    <dimension id="dim_sec_data" level="2" parentId="dim_sec"><name>数据安全</name><description>传输与存储加密、审计留痕</description></dimension>
+    <dimension id="dim_rel" level="1" parentId=""><name>可靠性</name><description>可用性、容错、冗余与恢复</description></dimension>
+    <dimension id="dim_hmi" level="1" parentId=""><name>人机交互</name><description>界面、提示、操作流程与可访问性</description></dimension>
+    <dimension id="dim_compat" level="1" parentId=""><name>兼容性</name><description>软硬件版本、生态与互操作</description></dimension>
+    <dimension id="dim_maint" level="1" parentId=""><name>可维护性</name><description>诊断、升级、配置与日志</description></dimension>
+    <dimension id="dim_test" level="1" parentId=""><name>可测试性</name><description>测试接口、可观测性与验收条件</description></dimension>
+    <dimension id="dim_env" level="1" parentId=""><name>环境适应性</name><description>温湿度、振动、电磁与防护等级</description></dimension>
+    <dimension id="dim_power" level="1" parentId=""><name>功耗与能效</name><description>供电范围、功耗预算与节能策略</description></dimension>
+    <dimension id="dim_fault" level="1" parentId=""><name>故障处理</name><description>异常检测、告警、降级与恢复</description></dimension>
+    <dimension id="dim_std" level="1" parentId=""><name>合规与标准</name><description>法规、行业标准与认证要求</description></dimension>
+    <dimension id="dim_cost" level="1" parentId=""><name>成本与可制造性</name><description>BOM 成本、供应链与生产测试</description></dimension>
+  </dimensions>
+  <dimensionGroups>
+    <group id="dg_hw">
+      <name>硬件设计基线</name>
+      <description>面向硬件与结构工作项的维度集合</description>
+      <dimensionIds>
+        <id>dim_func</id>
+        <id>dim_perf</id>
+        <id>dim_if</id>
+        <id>dim_rel</id>
+        <id>dim_env</id>
+        <id>dim_power</id>
+        <id>dim_maint</id>
+        <id>dim_std</id>
+        <id>dim_cost</id>
+      </dimensionIds>
+    </group>
+    <group id="dg_sw">
+      <name>软件设计基线</name>
+      <description>面向嵌入式与云端软件的维度集合</description>
+      <dimensionIds>
+        <id>dim_func</id>
+        <id>dim_perf</id>
+        <id>dim_if</id>
+        <id>dim_data</id>
+        <id>dim_sec</id>
+        <id>dim_rel</id>
+        <id>dim_compat</id>
+        <id>dim_fault</id>
+        <id>dim_maint</id>
+        <id>dim_test</id>
+      </dimensionIds>
+    </group>
+    <group id="dg_common">
+      <name>通用需求基线</name>
+      <description>跨专业通用约束</description>
+      <dimensionIds>
+        <id>dim_func</id>
+        <id>dim_sec</id>
+        <id>dim_rel</id>
+        <id>dim_test</id>
+        <id>dim_std</id>
+      </dimensionIds>
+    </group>
+  </dimensionGroups>
+</conceptMatrix>

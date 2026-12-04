@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<workspaceData id="ws_rd">
+  <domains>
+    <domain id="dom_demo">
+      <name>研发演示产品</name>
+      <description>研发工作区独立数据示例</description>
+      <dimensionGroupIds>
+        <id>dg_common</id>
+      </dimensionGroupIds>
+      <subdomains>
+        <subdomain id="sd_demo_core">
+          <name>核心模块</name>
+          <description>演示用二级领域</description>
+          <workItems>
+            <workItem id="wi_demo_ctrl"><name>控制器</name><description>主控单元</description></workItem>
+            <workItem id="wi_demo_link"><name>链路单元</name><description>通信链路</description></workItem>
+            <workItem id="wi_demo_pwr"><name>供电单元</name><description>电源与保护</description></workItem>
+          </workItems>
+        </subdomain>
+      </subdomains>
+    </domain>
+  </domains>
+  <cells>
+    <cell domainId="dom_demo" subdomainId="sd_demo_core" workItemId="wi_demo_ctrl" dimensionId="dim_func">管理演示流程与状态迁移。</cell>
+    <cell domainId="dom_demo" subdomainId="sd_demo_core" workItemId="wi_demo_link" dimensionId="dim_if_proto">采用 Modbus TCP 与上位机通信。</cell>
+  </cells>
+</workspaceData>

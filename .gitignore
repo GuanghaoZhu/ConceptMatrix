@@ -6,6 +6,9 @@
 *.tmp
 *.bak
 
+# 运行时用户数据（XML 示例数据保留在 data/examples/ 并提交）
+data/*.xml
+
 # 编辑器 / IDE
 .vscode/
 .idea/

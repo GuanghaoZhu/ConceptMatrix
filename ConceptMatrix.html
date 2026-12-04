@@ -182,10 +182,10 @@ table.matrix{border-collapse:separate;border-spacing:0;width:max-content;min-wid
     </nav>
     <div class="top-actions">
       <span class="save-state" id="saveState">已保存</span>
-      <button class="btn ghost small" id="btnExport">导出 JSON</button>
-      <button class="btn ghost small" id="btnImport">导入 JSON</button>
+      <button class="btn ghost small" id="btnExport">导出 XML</button>
+      <button class="btn ghost small" id="btnImport">导入 XML</button>
       <button class="btn ghost small" id="btnHelp" title="概念系统与使用说明">? 帮助</button>
-      <input type="file" id="fileInput" accept="application/json,.json" hidden>
+      <input type="file" id="fileInput" accept=".xml,.json,application/xml,application/json" hidden>
     </div>
   </header>
   <main id="main"></main>
@@ -438,16 +438,10 @@ function normalize(raw){
   return out;
 }
 
-let state;
-try{
-  const saved = localStorage.getItem(KEY) || localStorage.getItem('reqMatrix.state.v1');
-  state = saved ? normalize(JSON.parse(saved)) : seedState();
-}catch(e){
-  state = seedState();
-}
+let state = null;
 const ui = {
   view:'workbench', settingsSection:'domains',
-  workspaceId:state.activeWorkspaceId,
+  workspaceId:null,
   domainId:null, subdomainId:null, configDomainId:null, configSubdomainId:null,
   filter:'', activeCell:null, collapsed:{}
 };
@@ -490,7 +484,6 @@ function syncSelection(){
   ui.configSubdomainId = ui.subdomainId;
   ui.filter = ''; ui.activeCell = null; ui.collapsed = {};
 }
-syncSelection();
 
 function buildWorkItemRows(sub, opts){
   const rows = [];
@@ -654,11 +647,33 @@ function filledCount(domain, sub){
 
 /* ---------- 保存与流程控制 ---------- */
 let saveTimer = null;
-function saveState(){
-  try{ localStorage.setItem(KEY, JSON.stringify(state)); }
-  catch(e){ showToast('本地保存失败：存储空间不足，请导出 JSON', true); }
+let dataMode = 'xml';               // xml：服务器 XML 数据源；local：浏览器本地回退
+let saving = false;
+function saveLabel(text){
   const el = document.getElementById('saveState');
-  if(el) el.textContent = '已保存 ' + pad2(new Date().getHours()) + ':' + pad2(new Date().getMinutes()) + ':' + pad2(new Date().getSeconds());
+  if(el) el.textContent = text;
+}
+function saveState(){
+  if(!state) return;
+  const stamp = pad2(new Date().getHours()) + ':' + pad2(new Date().getMinutes()) + ':' + pad2(new Date().getSeconds());
+  // 无论数据源为何都写一份浏览器缓存，供无服务器时回退
+  try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+  if(dataMode !== 'xml'){ saveLabel('已缓存 ' + stamp + '（本地）'); return; }
+  if(saving) return;
+  saving = true;
+  saveLabel('保存中…');
+  fetch('/api/state', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(state)})
+    .then(r => r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)))
+    .then(j => {
+      if(!j.ok) throw new Error(j.error || '保存失败');
+      saveLabel('已保存 ' + stamp);
+    })
+    .catch(err => {
+      dataMode = 'local';
+      saveLabel('已缓存 ' + stamp + '（服务器不可用）');
+      showToast('服务器保存失败，数据已缓存到浏览器：' + err.message, true);
+    })
+    .finally(() => { saving = false; });
 }
 function scheduleSave(){ clearTimeout(saveTimer); saveTimer = setTimeout(saveState, 500); }
 function flushSave(){ if(saveTimer){ clearTimeout(saveTimer); saveTimer = null; } saveState(); }
@@ -1429,14 +1444,15 @@ function copyDomain(src){
 /* ---------- 事件 ---------- */
 document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => { ui.view = t.dataset.view; render(); }));
 document.getElementById('btnExport').addEventListener('click', () => {
-  const blob = new Blob([JSON.stringify(state, null, 2)], {type:'application/json'});
+  flushSave();
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
+  a.href = '/api/export';
   const d = new Date();
-  a.download = '需求分解设计_' + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + '-' + pad2(d.getHours()) + pad2(d.getMinutes()) + '.json';
+  a.download = 'ConceptMatrix-' + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + '-' + pad2(d.getHours()) + pad2(d.getMinutes()) + '.xml';
+  document.body.appendChild(a);
   a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  showToast('已导出 JSON 快照');
+  a.remove();
+  showToast('已导出 XML 备份（含全部工作区）');
 });
 document.getElementById('btnImport').addEventListener('click', () => fileInput.click());
 document.getElementById('btnHelp').addEventListener('click', showHelp);
@@ -1444,7 +1460,17 @@ fileInput.addEventListener('change', async e => {
   const f = e.target.files && e.target.files[0];
   if(!f) return;
   try{
-    const norm = normalize(JSON.parse(await f.text()));
+    const raw = await f.text();
+    const isXml = /\.xml$/i.test(f.name) || /^\s*<\?xml|^\s*<conceptMatrix/i.test(raw);
+    let norm;
+    if(isXml){
+      const res = await fetch('/api/import', {method:'POST', headers:{'Content-Type':'application/xml'}, body:raw});
+      const j = await res.json();
+      if(!j.ok) throw new Error(j.error || '导入失败');
+      norm = normalize(j.state);
+    }else{
+      norm = normalize(JSON.parse(raw));   // 兼容旧版 JSON 快照
+    }
     if(!norm.domains.length && !norm.dimensions.length && !norm.dimensionGroups.length) throw new Error('文件中未发现有效数据');
     confirmDialog('导入数据',
       '将用「' + f.name + '」覆盖当前全部数据（' + norm.workspaces.length + ' 个工作区 / ' + norm.domains.length + ' 个' + label('domainL1') + ' / ' + norm.dimensions.length + ' 个' + label('dimension') + '），是否继续？',
@@ -1679,9 +1705,41 @@ document.addEventListener('keydown', e => {
   else moveActive(0, 0, true);
 });
 
-/* ---------- 启动 ---------- */
-saveState();
-render();
+/* ---------- 启动：优先从服务器 XML 加载，失败时回退浏览器缓存或内置示例 ---------- */
+function localFallback(){
+  try{
+    const saved = localStorage.getItem(KEY) || localStorage.getItem('reqMatrix.state.v1');
+    if(saved) return normalize(JSON.parse(saved));
+  }catch(e){}
+  return seedState();
+}
+async function boot(){
+  let loaded = false;
+  try{
+    const res = await fetch('/api/state', {headers:{'Accept':'application/json'}});
+    if(res.ok){
+      const j = await res.json();
+      if(j.ok && j.state && Array.isArray(j.state.workspaces) && j.state.workspaces.length){
+        state = normalize(j.state);
+        dataMode = 'xml';
+        loaded = true;
+      }
+    }
+  }catch(e){}
+  if(!loaded){
+    state = localFallback();
+    dataMode = 'local';
+    saveLabel('示例数据 / 本地缓存');
+    try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+  }
+  ui.workspaceId = state.activeWorkspaceId;
+  ui.domainId = null; ui.subdomainId = null;
+  ui.configDomainId = null; ui.configSubdomainId = null;
+  syncSelection();
+  render();
+  if(dataMode === 'xml') saveState();
+}
+boot();
 </script>
 </body>
 </html>
