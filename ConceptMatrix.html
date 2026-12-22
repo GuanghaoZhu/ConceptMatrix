@@ -537,6 +537,23 @@ function descendantIds(node){
   walk(node);
   return ids;
 }
+function isRootWorkItemEntry(sub, entry){
+  return !!entry && !!sub && entry.list === sub.workItems;
+}
+function moveWorkItemCells(wsId, oldDomainId, oldSubId, newDomainId, newSubId, itemIds){
+  if(!wsId || (oldDomainId === newDomainId && oldSubId === newSubId)) return;
+  const from = (((state.cells[wsId] || {})[oldDomainId] || {})[oldSubId] || {});
+  if(!Object.keys(from).length) return;
+  if(!state.cells[wsId]) state.cells[wsId] = {};
+  if(!state.cells[wsId][newDomainId]) state.cells[wsId][newDomainId] = {};
+  if(!state.cells[wsId][newDomainId][newSubId]) state.cells[wsId][newDomainId][newSubId] = {};
+  const to = state.cells[wsId][newDomainId][newSubId];
+  (itemIds || []).forEach(iid => {
+    if(!from[iid]) return;
+    to[iid] = Object.assign({}, to[iid] || {}, from[iid]);
+    delete from[iid];
+  });
+}
 function cloneWorkItems(list, mapC){
   return (list || []).map(c => {
     const nid = uid('wi');
@@ -1164,41 +1181,78 @@ function subdomainModal(existing, targetDomain){
     }
   });
 }
+function domainOptionsHtml(selectedId){
+  const ds = workspaceDomains();
+  const sid = selectedId || (ds[0] && ds[0].id);
+  return ds.map(d => '<option value="' + esc(d.id) + '"' + (sid === d.id ? ' selected' : '') + '>' + esc(d.name) + '</option>').join('');
+}
+function subdomainOptionsHtml(domainId, selectedId){
+  const d = workspaceDomains().find(x => x.id === domainId);
+  const subs = d ? d.subdomains : [];
+  const sid = selectedId || (subs[0] && subs[0].id);
+  return subs.map(s => '<option value="' + esc(s.id) + '"' + (sid === s.id ? ' selected' : '') + '>' + esc(s.name) + '</option>').join('');
+}
 function workItemModal(existing, targetDomain, targetSub, parentItem){
-  const d = targetDomain || currentDomain();
-  const s = targetSub || currentSubdomain();
+  let d = targetDomain || configDomain() || currentDomain();
+  let s = targetSub || configSubdomain() || currentSubdomain();
+  if(d && s && !d.subdomains.some(x => x.id === s.id)) s = d.subdomains[0] || null;
   if(!d || !s) return;
   const it = existing || null;
   const parent = parentItem || null;
+  const oldEntry = it ? findWorkItemEntry(s, it.id) : null;
+  const isTopLevel = !parent && (!it || isRootWorkItemEntry(s, oldEntry));
+  const ownerFields = isTopLevel
+    ? '<div class="field"><label>所属' + esc(label('domainL1')) + ' *</label><select name="domainId">' + domainOptionsHtml(d.id) + '</select></div>' +
+      '<div class="field"><label>所属' + esc(label('domainL2')) + ' *</label><select name="subdomainId">' + subdomainOptionsHtml(d.id, s.id) + '</select></div>' +
+      (it ? '<p class="desc">更改归属会连同该工作项的子树及已填写内容一起迁移。</p>' : '')
+    : '';
   const body = it
-    ? '<div class="field"><label>名称 *</label><input type="text" name="name" value="' + esc(it.name) + '"></div>' +
+    ? ownerFields + '<div class="field"><label>名称 *</label><input type="text" name="name" value="' + esc(it.name) + '"></div>' +
       '<div class="field"><label>说明</label><textarea name="description">' + esc(it.description) + '</textarea></div>'
-    : '<div class="field"><label>名称 *（每行一个，可直接从 Excel 粘贴一列）</label><textarea name="names" style="min-height:150px"></textarea></div>' +
+    : ownerFields + '<div class="field"><label>名称 *（每行一个，可直接从 Excel 粘贴一列）</label><textarea name="names" style="min-height:150px"></textarea></div>' +
       '<div class="field"><label>统一说明（可选）</label><input type="text" name="description"></div>';
   openModal({
     title:it ? '编辑' + label('workItem') : (parent ? '为「' + parent.name + '」添加子' + label('workItem') : '添加' + label('workItem')),
     body:body + '<div class="form-error"></div>',
     onSubmit(root){
+      const targetD = isTopLevel ? workspaceDomains().find(x => x.id === root.querySelector('[name=domainId]').value) : d;
+      const targetS = isTopLevel ? (targetD && targetD.subdomains.find(x => x.id === root.querySelector('[name=subdomainId]').value)) : s;
+      if(!targetD || !targetS){ formError(root, '请选择有效的' + label('domainL1') + '与' + label('domainL2')); return false; }
       if(it){
         const name = root.querySelector('[name=name]').value.trim();
         if(!name){ formError(root, '请输入名称'); return false; }
         const entry = findWorkItemEntry(s, it.id);
-        if(entry && entry.list.some(x => x.name === name && x.id !== it.id)){ formError(root, '同级下已存在同名' + label('workItem')); return false; }
+        if(!entry){ formError(root, '原工作项未找到，请刷新后重试'); return false; }
+        if(targetS.workItems.some(x => x.name === name && x.id !== it.id)){ formError(root, '目标' + label('domainL2') + '下已存在同名' + label('workItem')); return false; }
         it.name = name; it.description = root.querySelector('[name=description]').value.trim();
+        if(targetD.id !== d.id || targetS.id !== s.id){
+          const ids = descendantIds(it);
+          const pos = entry.list.indexOf(it);
+          if(pos >= 0) entry.list.splice(pos, 1);
+          targetS.workItems.push(it);
+          moveWorkItemCells(d.workspaceId, d.id, s.id, targetD.id, targetS.id, ids);
+          if(ui.activeCell && ids.indexOf(ui.activeCell.c) >= 0) ui.activeCell = null;
+          if(ui.domainId === d.id && ui.subdomainId === s.id){ ui.domainId = targetD.id; ui.subdomainId = targetS.id; }
+        }
       }else{
         const raw = root.querySelector('[name=names]').value;
         const description = root.querySelector('[name=description]').value.trim();
         const names = raw.split(/\r?\n|\t|[,，;；]/).map(x => x.trim()).filter(Boolean);
-        const target = parent ? parent.children : s.workItems;
+        const target = parent ? parent.children : targetS.workItems;
         const seen = {}, valid = [];
         names.forEach(n => { if(!seen[n] && !target.some(x => x.name === n)){ seen[n] = 1; valid.push(n); } });
         if(!valid.length){ formError(root, '没有可添加的' + label('workItem') + '，请检查名称是否为空或重复'); return false; }
         valid.forEach(n => target.push({id:uid('wi'), name:n, description, children:[]}));
       }
-      ui.configDomainId = d.id; ui.configSubdomainId = s.id;
+      ui.configDomainId = targetD.id; ui.configSubdomainId = targetS.id;
       mutate();
     }
   });
+  if(isTopLevel){
+    const domainSel = modalRoot.querySelector('[name=domainId]');
+    const subSel = modalRoot.querySelector('[name=subdomainId]');
+    domainSel.addEventListener('change', () => { subSel.innerHTML = subdomainOptionsHtml(domainSel.value, null); });
+  }
 }
 function dimensionModal(existing, level, parentId){
   const d = existing || null;
@@ -1595,7 +1649,7 @@ main.addEventListener('click', e => {
       break;
     }
 
-    case 'newWorkItem': workItemModal(null, null, null, null); break;
+    case 'newWorkItem': workItemModal(null, configDomain(), configSubdomain(), null); break;
     case 'newChildWorkItem': {
       const tp = state.domains.find(x => x.id === el.dataset.d);
       const ts = tp && tp.subdomains.find(x => x.id === el.dataset.s);
